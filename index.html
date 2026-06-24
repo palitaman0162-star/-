@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>เตือนกินยา</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <h1>💊 ระบบเตือนกินยา</h1>
+
+  <div class="box">
+    <input id="medName" placeholder="ชื่อยา เช่น Paracetamol">
+    <input id="medTime" type="time">
+    <button onclick="addMedicine()">เพิ่มการแจ้งเตือน</button>
+  </div>
+
+  <h2>รายการยา</h2>
+  <ul id="list"></ul>
+
+  <script src="app.js"></script>
+</body>
+</html>
