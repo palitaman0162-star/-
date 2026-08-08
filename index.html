@@ -3,88 +3,425 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Smart Med Companion - คู่หูดูแลยา</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
-</head>
-<body class="bg-slate-50 font-sans" x-data="medApp()">
+    <title>ระบบแจ้งเตือนการรับประทานยา - Smart Med Reminder</title>
+    <style>
+        :root {
+            --primary: #2b6cb0;
+            --bg: #f7fafc;
+            --card-bg: #ffffff;
+            --danger: #e53e3e;
+            --warning: #dd6b20;
+            --success: #38a169;
+        }
 
-    <!-- 1. คำเตือนสีแดง -->
-    <div class="bg-red-600 text-white p-4 text-center font-bold sticky top-0 z-50">
-        คำเตือน : กรณีถ้าปัดแอพทิ้งการแจ้งเตือนที่ตั้งไว้ในเว็บจะไม่แจ้งเตือน !!!
+        body {
+            font-family: 'Kanit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg);
+            color: #2d3748;
+            margin: 0;
+            padding: 15px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* แถบคำเตือนสีแดง */
+        .alert-banner {
+            background-color: var(--danger);
+            color: white;
+            font-weight: bold;
+            padding: 12px 15px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        /* ปุ่มเปิดเสียงสีส้ม */
+        .btn-sound-enable {
+            background-color: var(--warning);
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 14px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+
+        h2 { margin-top: 0; color: var(--primary); }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e0;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 1rem;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .btn-submit {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px;
+            width: 100%;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .companion-box {
+            font-size: 2.5rem;
+            text-align: center;
+            margin: 10px 0;
+        }
+
+        .med-item {
+            border-left: 5px solid var(--primary);
+            background: #edf2f7;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 0 8px 8px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .badge {
+            background: #e2e8f0;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+        }
+
+        .lang-select {
+            float: right;
+            width: auto;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <select id="langSelect" class="lang-select" onchange="changeLanguage()">
+        <option value="th">🇹🇭 ไทย</option>
+        <option value="en">🇺🇸 English</option>
+        <option value="es">🇪🇸 Español</option>
+        <option value="ja">🇯🇵 日本語</option>
+        <option value="ko">🇰🇷 한국어</option>
+    </select>
+
+    <h1 style="text-align: left; color: var(--primary);">💊 Smart Med Reminder</h1>
+
+    <div class="alert-banner">
+        🚨 คำเตือน: กรณีถ้าปัดแอปทิ้ง การแจ้งเตือนที่ตั้งไว้ในเว็บจะไม่แจ้งเตือน !!!
     </div>
 
-    <div class="max-w-xl mx-auto p-4">
-        
-        <!-- 2. ส่วนเลือกตั้งค่าและคู่หู -->
-        <div class="bg-white rounded-2xl p-6 shadow-xl mb-6 border-b-4 border-blue-400">
-            <div class="flex justify-between items-center mb-4">
-                <h1 class="text-2xl font-bold">ยาของฉัน 💊</h1>
-                <div class="text-4xl">🐶</div> <!-- พื้นที่สำหรับสัตว์เลี้ยง -->
-            </div>
-            
-            <button onclick="requestNotification()" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 rounded-xl shadow-lg transition">
-                📳 กดเปิดการแจ้งเตือนตรงนี้
-            </button>
-        </div>
+    <button class="btn-sound-enable" onclick="enableAudioAndNotification()">
+        📱🔔 เปิดใช้งานระบบเสียงแจ้งเตือน (กดปุ่มนี้ก่อนใช้งาน) 📱🔔
+    </button>
 
-        <!-- 3. ฟอร์มเพิ่มยา -->
-        <div class="bg-white rounded-2xl p-6 shadow-md mb-6">
-            <h2 class="text-lg font-bold mb-4">บันทึกข้อมูลยา</h2>
-            <div class="space-y-3">
-                <input type="text" x-model="newMed.name" placeholder="ชื่อยา (เช่น พาราเซตามอล)" class="w-full p-3 border rounded-lg">
-                <select x-model="newMed.type" class="w-full p-3 border rounded-lg">
-                    <option value="">เลือกหมวดหมู่ยา</option>
-                    <option>แคปซูล</option><option>เม็ด</option><option>ผงละลายน้ำ</option>
-                    <option>ยาทา</option><option>ยาหยอด</option><option>ยาพ่น</option>
-                    <option>ยาฉีด</option><option>ยาแผง</option>
+    <div class="card">
+        <h2 id="txt-profile">👤 โปรไฟล์ผู้ใช้ & สัตว์เลี้ยงคู่หู</h2>
+        <div class="grid-2">
+            <div class="form-group">
+                <label id="txt-gender">เพศ</label>
+                <select id="userGender">
+                    <option value="male">ชาย</option>
+                    <option value="female">หญิง</option>
+                    <option value="other">อื่นๆ</option>
                 </select>
-                <div class="flex gap-2">
-                    <input type="number" x-model="newMed.amount" placeholder="จำนวนเม็ด" class="w-1/2 p-3 border rounded-lg">
-                    <select x-model="newMed.timeInfo" class="w-1/2 p-3 border rounded-lg">
-                        <option>ก่อนอาหาร</option><option>หลังอาหาร</option>
+            </div>
+            <div class="form-group">
+                <label id="txt-age">ช่วงวัย</label>
+                <select id="userAge">
+                    <option value="child">เด็ก</option>
+                    <option value="teen">วัยรุ่น</option>
+                    <option value="adult">ผู้ใหญ่</option>
+                    <option value="elderly">ผู้สูงอายุ</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label id="txt-pet">เลือกสัตว์เลี้ยงคู่หูเตือนยา</label>
+            <select id="petSelect" onchange="updatePetDisplay()">
+                <option value="🐶">🐶 น้องหมา (Dog)</option>
+                <option value="🐱">🐱 น้องแมว (Cat)</option>
+                <option value="🐦">🐦 น้องนก (Bird)</option>
+                <option value="🐭">🐭 น้องหนู (Mouse)</option>
+                <option value="🐔">🐔 น้องไก่ (Chicken)</option>
+            </select>
+        </div>
+        <div class="companion-box" id="petDisplay">🐶</div>
+        <p style="text-align:center; color:#718096;" id="petMessage">"โฮ่ง! หนูจะช่วยเตือนให้ทานยาตรงเวลานะครับ!"</p>
+    </div>
+
+    <div class="card">
+        <h2 id="txt-addmed">➕ เพิ่มรายการแจ้งเตือนการรับประทานยา</h2>
+        <form id="medForm" onsubmit="saveMedication(event)">
+            <div class="form-group">
+                <label id="txt-medname">ชื่อยา</label>
+                <input type="text" id="medName" placeholder="เช่น พาราเซตามอล, ยาลดความดัน" required>
+            </div>
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label id="txt-medcategory">หมวดหมู่ยา</label>
+                    <select id="medCategory">
+                        <option value="แคปซูล">แคปซูล</option>
+                        <option value="แบบเม็ด">แบบเม็ด</option>
+                        <option value="ผงละลายน้ำ">ผงละลายน้ำ</option>
+                        <option value="ยาทา">ยาทา</option>
+                        <option value="ยาหยอด">ยาหยอด</option>
+                        <option value="ยาพ่น">ยาพ่น</option>
+                        <option value="ยาฉีด">ยาฉีด</option>
+                        <option value="แบบแผง">แบบแผง</option>
                     </select>
                 </div>
-                <input type="time" x-model="newMed.time" class="w-full p-3 border rounded-lg">
-                <button @click="addMed()" class="w-full bg-blue-600 text-white py-3 rounded-xl font-bold">เพิ่มรายการยา</button>
-            </div>
-        </div>
-
-        <!-- 4. ตารางแสดงรายการ -->
-        <div class="space-y-4">
-            <template x-for="med in meds" :key="med.id">
-                <div class="bg-white p-4 rounded-xl shadow flex justify-between items-center border-l-4 border-blue-500">
-                    <div>
-                        <p class="font-bold text-lg" x-text="med.name"></p>
-                        <p class="text-sm text-gray-500" x-text="`${med.type} | ${med.amount} เม็ด | ${med.timeInfo}`"></p>
-                    </div>
-                    <div class="text-right">
-                        <p class="text-xl font-mono font-bold" x-text="med.time"></p>
-                    </div>
+                <div class="form-group">
+                    <label id="txt-dosage">ขนาดยา (จำนวน)</label>
+                    <input type="number" id="medDose" placeholder="เช่น 1, 2" step="0.5" required>
                 </div>
-            </template>
-        </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label id="txt-meal">เวลาทานยา</label>
+                    <select id="medMeal">
+                        <option value="ก่อนอาหาร">ก่อนอาหาร</option>
+                        <option value="หลังอาหาร">หลังอาหาร</option>
+                        <option value="ก่อนนอน">ก่อนนอน</option>
+                        <option value="พร้อมอาหาร">พร้อมอาหาร</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label id="txt-time">เวลาที่แจ้งเตือน</label>
+                    <input type="time" id="medTime" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label id="txt-date">วันที่เริ่มทานยา</label>
+                <input type="date" id="medDate" required>
+            </div>
+
+            <button type="submit" class="btn-submit" id="btn-save">บันทึกการแจ้งเตือน</button>
+        </form>
     </div>
 
-    <script>
-        function medApp() {
-            return {
-                newMed: { name: '', type: '', amount: '', timeInfo: 'หลังอาหาร', time: '' },
-                meds: JSON.parse(localStorage.getItem('myMeds') || '[]'),
-                addMed() {
-                    if(!this.newMed.name) return alert('กรุณากรอกชื่อยา');
-                    this.meds.push({ ...this.newMed, id: Date.now() });
-                    localStorage.setItem('myMeds', JSON.stringify(this.meds));
-                    this.newMed = { name: '', type: '', amount: '', timeInfo: 'หลังอาหาร', time: '' };
-                }
-            }
-        }
+    <div class="card">
+        <h2 id="txt-list">📋 รายการยาที่ต้องทาน</h2>
+        <div id="medList">
+            </div>
+    </div>
 
-        function requestNotification() {
+    <div class="card">
+        <h2 id="txt-guide">💡 คำแนะนำสรรพคุณยาเบื้องต้น</h2>
+        <ul>
+            <td><b>พาราเซตามอล (Paracetamol):</b> บรรเทาอาการปวด และลดไข้ (ทานห่างกันอย่างน้อย 4-6 ชั่วโมง)</td><br>
+            <td><b>ยาแก้อักเสบ/ยาปฏิชีวนะ:</b> ต้องรับประทานให้ครบตามแพทย์สั่ง ห้ามหยุดยาเอง</td><br>
+            <td><b>ยาลดกรด/ยาทาแผลกระเพาะ:</b> มักทานก่อนอาหารประมาณ 30 นาที</td>
+        </ul>
+    </div>
+
+</div>
+
+<script>
+    let audioCtx = null;
+    let medications = JSON.parse(localStorage.getItem('medications')) || [];
+
+    // บันทึกการเข้าใช้งาน (Analytics Check Log)
+    function logVisitor() {
+        let visits = localStorage.getItem('visit_count') || 0;
+        visits = parseInt(visits) + 1;
+        localStorage.setItem('visit_count', visits);
+        console.log(`จำนวนครั้งที่เข้ามาใช้งานเว็บนี้: ${visits} ครั้ง`);
+    }
+
+    // เปิดใช้งาน Audio และ Permission Notification (ต้องถูกกดจากปุ่มสีส้ม)
+    function enableAudioAndNotification() {
+        // Unlock Web Audio API
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+        
+        // เล่นเสียง Beep สั้นๆ เพื่อ Unlock
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.1);
+
+        // ขอสิทธิ์ระบบแจ้งเตือน Notification
+        if ("Notification" in window) {
             Notification.requestPermission().then(permission => {
-                if (permission === "granted") alert("เปิดแจ้งเตือนแล้ว! ระบบจะแจ้งเตือนเมื่อถึงเวลาที่ตั้งไว้");
+                if (permission === "granted") {
+                    alert("✅ เปิดใช้งานระบบเสียงและการแจ้งเตือนเรียบร้อยแล้ว!");
+                } else {
+                    alert("⚠️ กรุณนอนุญาตการแจ้งเตือน (Notification) ในเบราว์เซอร์ของคุณ");
+                }
             });
         }
-    </script>
+    }
+
+    // เสียงสัญญาณเตือน (Alarm Beep)
+    function playAlarmSound() {
+        if (!audioCtx) {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new AudioContext();
+        }
+
+        // เล่นเสียงวนลูปหลายๆ ครั้งเพื่อความดังและต่อเนื่อง
+        let count = 0;
+        const interval = setInterval(() => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(880, audioCtx.currentTime); // เสียงความถี่สูง
+            gain.gain.setValueAtTime(1, audioCtx.currentTime);
+            
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.5);
+            
+            count++;
+            if (count >= 10) clearInterval(interval); // เตือนซ้ำ 10 ครั้ง
+        }, 800);
+    }
+
+    // บันทึกข้อมูลยา
+    function saveMedication(e) {
+        e.preventDefault();
+        const newMed = {
+            id: Date.now(),
+            name: document.getElementById('medName').value,
+            category: document.getElementById('medCategory').value,
+            dose: document.getElementById('medDose').value,
+            meal: document.getElementById('medMeal').value,
+            time: document.getElementById('medTime').value,
+            date: document.getElementById('medDate').value
+        };
+
+        medications.push(newMed);
+        localStorage.setItem('medications', JSON.stringify(medications));
+        document.getElementById('medForm').reset();
+        renderMedications();
+        alert("บันทึกการแจ้งเตือนเรียบร้อยแล้ว");
+    }
+
+    // แสดงรายการยา
+    function renderMedications() {
+        const listEl = document.getElementById('medList');
+        listEl.innerHTML = '';
+
+        if (medications.length === 0) {
+            listEl.innerHTML = '<p style="text-align:center; color:#a0aec0;">ยังไม่มีรายการยาที่บันทึกไว้</p>';
+            return;
+        }
+
+        medications.forEach(med => {
+            const item = document.createElement('div');
+            item.className = 'med-item';
+            item.innerHTML = `
+                <div>
+                    <strong>${med.name}</strong> (${med.category})<br>
+                    <small>💊 ทานจำนวน: ${med.dose} เม็ด/ชิ้น | 🍽️ ${med.meal}</small><br>
+                    <small>⏰ เวลา: ${med.time} น. | 📅 วันที่: ${med.date}</small>
+                </div>
+                <button onclick="deleteMed(${med.id})" style="background:var(--danger); color:white; border:none; padding:6px 10px; border-radius:4px; cursor:pointer;">ลบ</button>
+            `;
+            listEl.appendChild(item);
+        });
+    }
+
+    function deleteMed(id) {
+        medications = medications.filter(m => m.id !== id);
+        localStorage.setItem('medications', JSON.stringify(medications));
+        renderMedications();
+    }
+
+    // ระบบเช็คเวลาสำหรับส่งการแจ้งเตือนและเล่นเสียง
+    setInterval(() => {
+        const now = new Date();
+        const currentTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        const currentDate = now.toISOString().split('T')[0];
+
+        medications.forEach(med => {
+            if (med.time === currentTime && med.date === currentDate && now.getSeconds() === 0) {
+                // เล่นเสียงเตือนหลายๆ รอบ
+                playAlarmSound();
+
+                // ส่ง System Notification
+                if ("Notification" in window && Notification.permission === "granted") {
+                    const pet = document.getElementById('petSelect').value;
+                    new Notification(`${pet} ถึงเวลาทานยาแล้ว!`, {
+                        body: `ยา: ${med.name} (${med.dose} เม็ด/ชิ้น) - ${med.meal}`,
+                        icon: 'https://cdn-icons-png.flaticon.com/512/883/883407.png'
+                    });
+                }
+            }
+        });
+    }, 1000);
+
+    // อัปเดตการแสดงผลสัตว์เลี้ยง
+    function updatePetDisplay() {
+        const pet = document.getElementById('petSelect').value;
+        document.getElementById('petDisplay').innerText = pet;
+    }
+
+    // เปลี่ยนภาษา (ตัวอย่างโครงสร้าง)
+    function changeLanguage() {
+        const lang = document.getElementById('langSelect').value;
+        if(lang === 'en') {
+            document.getElementById('txt-profile').innerText = "👤 Profile & Pet Companion";
+            document.getElementById('btn-save').innerText = "Save Reminder";
+        } else if(lang === 'th') {
+            document.getElementById('txt-profile').innerText = "👤 โปรไฟล์ผู้ใช้ & สัตว์เลี้ยงคู่หู";
+            document.getElementById('btn-save').innerText = "บันทึกการแจ้งเตือน";
+        }
+    }
+
+    // เริ่มต้นระบบ
+    logVisitor();
+    renderMedications();
+</script>
 </body>
 </html>
