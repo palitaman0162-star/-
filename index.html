@@ -3,112 +3,200 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dee-Dose - ระบบแจ้งเตือนการรับประทานยา</title>
+  <title>Dee-Dose - เว็บแอปแจ้งเตือนการทานยา</title>
   <link rel="manifest" href="manifest.json">
   <style>
-    * { box-sizing: border-box; }
-    body { font-family: 'Sukhumvit Tadmai', 'Segoe UI', Arial, sans-serif; background: #f0f4f8; margin: 0; padding: 20px; color: #1e293b; }
-    .card { background: white; max-width: 420px; margin: 0 auto; border-radius: 20px; padding: 24px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); text-align: center; }
-    .pet-avatar { font-size: 55px; margin-bottom: 10px; }
-    h1 { margin: 0 0 10px 0; color: #0284c7; font-size: 24px; }
-    p { color: #64748b; font-size: 14px; margin-bottom: 20px; }
+    * { box-sizing: border-box; font-family: 'Sukhumvit Tadmai', 'Segoe UI', sans-serif; }
+    body { background-color: #f0f4f8; margin: 0; padding: 15px; color: #1e293b; }
+    .container { max-width: 480px; margin: 0 auto; background: white; border-radius: 20px; padding: 20px; box-shadow: 0 8px 20px rgba(0,0,0,0.06); }
    
-    .status-card { background: #f0f9ff; border: 1px solid #bae6fd; border-left: 5px solid #0284c7; padding: 12px; border-radius: 10px; font-size: 13.5px; text-align: left; margin-bottom: 20px; line-height: 1.5; }
+    /* Header & Pet Selection */
+    .header { text-align: center; margin-bottom: 20px; }
+    .header h1 { margin: 5px 0; color: #0284c7; font-size: 26px; }
+    .pet-selector { display: flex; justify-content: center; gap: 10px; margin: 15px 0; }
+    .pet-option { font-size: 32px; padding: 8px 12px; border: 2px solid #e2e8f0; border-radius: 12px; cursor: pointer; transition: 0.2s; }
+    .pet-option.active { border-color: #0284c7; background-color: #e0f2fe; transform: scale(1.1); }
+
+    /* Alert Banner Red */
+    .alert-banner-red { background-color: #fef2f2; border: 1px solid #fecaca; border-left: 5px solid #ef4444; color: #991b1b; padding: 12px; border-radius: 10px; font-size: 13px; margin-bottom: 20px; }
    
-    .btn { background: #0284c7; color: white; border: none; padding: 14px 20px; width: 100%; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; margin-bottom: 12px; transition: 0.2s; }
+    /* Form Section */
+    .form-group { margin-bottom: 15px; text-align: left; }
+    .form-group label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 14px; color: #334155; }
+    .form-control { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 15px; outline: none; }
+    .form-control:focus { border-color: #0284c7; }
+
+    /* Buttons */
+    .btn { width: 100%; padding: 14px; border: none; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.2s; margin-bottom: 10px; }
+    .btn-primary { background-color: #0284c7; color: white; }
+    .btn-unlock { background-color: #059669; color: white; }
     .btn:active { transform: scale(0.98); }
-    .btn-secondary { background: #059669; }
-   
-    .danger-zone { background: #fef2f2; border: 1px solid #fecaca; padding: 12px; border-radius: 10px; margin-top: 15px; font-size: 12px; color: #dc2626; text-align: left; }
+
+    /* Medicine List & Calendar */
+    .section-title { font-size: 18px; font-weight: bold; color: #0f172a; margin: 25px 0 10px 0; border-bottom: 2px solid #f1f5f9; padding-bottom: 5px; }
+    .med-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .med-info h4 { margin: 0 0 4px 0; font-size: 16px; color: #0369a1; }
+    .med-info p { margin: 0; font-size: 12px; color: #64748b; }
+    .med-time { font-weight: bold; font-size: 16px; color: #0284c7; background: #e0f2fe; padding: 6px 10px; border-radius: 8px; }
+
+    .desc-box { font-size: 11px; color: #64748b; background: #f1f5f9; padding: 8px; border-radius: 6px; margin-top: 5px; }
   </style>
 </head>
 <body>
 
-<div class="card">
-  <div class="pet-avatar">🐱</div>
-  <h1>Dee-Dose</h1>
-  <p>ระบบแจ้งเตือนทานยาอัตโนมัติ (PWA)</p>
-
-  <div class="status-card" id="status-text">
-    📌 <strong>สถานะ:</strong> กรุณากดปุ่มเปิดใช้งานระบบเสียงเพื่อเริ่มต้นการแจ้งเตือน
+<div class="container">
+  <!-- Header -->
+  <div class="header">
+    <div id="current-pet" style="font-size: 50px;">🐱</div>
+    <h1>Dee-Dose</h1>
+    <p style="margin:0; font-size:13px; color:#64748b;">คู่หูเตือนทานยาเพื่อสุขภาพของคุณ</p>
+   
+    <!-- เลือกสัตว์เลี้ยงคู่หู -->
+    <div class="pet-selector">
+      <span class="pet-option active" onclick="selectPet('🐱')">🐱</span>
+      <span class="pet-option" onclick="selectPet('🐶')">🐶</span>
+      <span class="pet-option" onclick="selectPet('🐰')">🐰</span>
+      <span class="pet-option" onclick="selectPet('🐻')">🐻</span>
+    </div>
   </div>
 
-  <button class="btn" id="btn-unlock-sound">1. 🔔 เปิดใช้งานระบบเสียง & แจ้งเตือน</button>
-  <button class="btn btn-secondary" id="btn-set-alarm">2. ⏰ ทดสอบตั้งเตือน (ในอีก 10 วินาที)</button>
+  <!-- แถบเตือนสีแดงด้านความปลอดภัย -->
+  <div class="alert-banner-red">
+    🚨 <strong>ข้อควรระวังความปลอดภัย:</strong> กรุณารับประทานยาให้ตรงเวลาตามคำสั่งแพทย์ ห้ามปรับขนาดยาเอง และหากมีอาการแพ้ยาให้รีบพบแพทย์ทันที
+  </div>
 
-  <div class="danger-zone">
-    ⚠️ <strong>ข้อแนะนำเพื่อให้เสียงดังทุกเครื่อง:</strong><br>
-    • เครื่อง Android ต้องเข้าไปตั้งค่าแอป ให้เลือกแบตเตอรี่เป็น <u>"ไม่จำกัด (Unrestricted)"</u><br>
-    • เครื่อง iPhone ต้องกด "เพิ่มไปยังหน้าจอโฮม (Add to Home Screen)"
+  <!-- ปุ่มเปิดระบบเสียงและสิทธิ์แจ้งเตือน -->
+  <button class="btn btn-unlock" id="btn-unlock-audio">🔔 1. กดปลดล็อกระบบเสียง & สิทธิ์แจ้งเตือน</button>
+
+  <!-- ฟอร์มเพิ่มรายการยา -->
+  <div class="section-title">➕ บันทึกการทานยาใหม่</div>
+ 
+  <div class="form-group">
+    <label>ชื่อยา / รายการยา</label>
+    <input type="text" id="med-name" class="form-control" placeholder="เช่น พาราเซตามอล, ยาฆ่าเชื้อ">
+  </div>
+
+  <div class="form-group">
+    <label>ประเภท / สรรพคุณยาโดยสังเขป</label>
+    <select id="med-type" class="form-control">
+      <option value="ยาแก้ปวด/ลดไข้ (รับประทานเมื่อมีอาการหรือหลังอาหาร)">ยาแก้ปวด / ลดไข้</option>
+      <option value="ยาปฏิชีวนะ/ยาฆ่าเชื้อ (ต้องทานให้ครบตามแพทย์สั่ง)">ยาปฏิชีวนะ / ยาฆ่าเชื้อ</option>
+      <option value="ยาลดกรด/โรคกระเพาะ (รับประทานก่อนอาหาร 30 นาที)">ยาลดกรด / โรคกระเพาะ</option>
+      <option value="ยาประจำตัว/โรคเรื้อรัง (ทานตรงเวลาเคร่งครัด)">ยาประจำตัว / โรคเรื้อรัง</option>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label>เวลาที่ต้องทานยา</label>
+    <input type="time" id="med-time" class="form-control">
+  </div>
+
+  <button class="btn btn-primary" onclick="addMedication()">📌 บันทึกและตั้งเวลาเตือน</button>
+
+  <!-- ตารางบันทึกการทานยา -->
+  <div class="section-title">📅 ตารางบันทึกการทานยาประจำวัน</div>
+  <div id="med-list">
+    <!-- รายการยาจะถูกเพิ่มเข้ามาตรงนี้ -->
   </div>
 </div>
 
 <script>
+  let selectedPet = '🐱';
   let audioCtx = null;
-  let alarmBuffer = null;
 
   // 1. ลงทะเบียน Service Worker
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js').then(reg => {
-      console.log('Service Worker Registered Successfully!', reg);
+    navigator.serviceWorker.register('sw.js').then(() => {
+      console.log('Dee-Dose SW Registered');
     });
   }
 
-  // สร้างเสียงสัญญาณเตือนด้วย Synthesizer (ป้องกันปัญหาไฟล์ audio โหลดไม่มา)
-  function createAlarmSound(ctx) {
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(880, ctx.currentTime); // เสียง Beep ความถี่สูง
-    gain.gain.setValueAtTime(1, ctx.currentTime);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    return { osc, gain };
+  // เลือกสัตว์เลี้ยง
+  function selectPet(pet) {
+    selectedPet = pet;
+    document.getElementById('current-pet').innerText = pet;
+    document.querySelectorAll('.pet-option').forEach(el => el.classList.remove('active'));
+    event.target.classList.add('active');
   }
 
-  // 2. ปุ่มปลดล็อกเสียง & ขอสิทธิ์ Notification
-  document.getElementById('btn-unlock-sound').addEventListener('click', async () => {
-    // ขอสิทธิ์ระบบแจ้งเตือน
+  // ปลดล็อกระบบเสียง (แก้ปัญหาไม่มีเสียง)
+  document.getElementById('btn-unlock-audio').addEventListener('click', async () => {
     const permission = await Notification.requestPermission();
     if (permission !== 'granted') {
-      alert('❌ กรุณาเปิดสิทธิ์ Notification ในการตั้งค่าเบราว์เซอร์');
+      alert('กรุณาอนุญาตการแจ้งเตือนในตั้งค่าเบราว์เซอร์');
       return;
     }
 
-    // ปลดล็อก Web Audio Context (แก้ปัญหาไม่มีเสียง)
     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === 'suspended') {
       await audioCtx.resume();
     }
 
-    // เล่นเสียงสั้นๆ เพื่อทดสอบ
-    const sound = createAlarmSound(audioCtx);
-    sound.osc.start();
-    sound.osc.stop(audioCtx.currentTime + 0.2);
+    // เสียงทดสอบสั้นๆ
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.1);
 
-    document.getElementById('status-text').innerHTML = '✅ <strong>สถานะพร้อมใช้งาน:</strong> ปลดล็อกระบบเสียงและการแจ้งเตือนเรียบร้อยแล้ว!';
-    alert('✅ ปลดล็อกระบบเสียงสำเร็จ! ตอนนี้พร้อมรับการแจ้งเตือนแล้ว');
+    alert('✅ ปลดล็อกระบบเสียงและรับการแจ้งเตือนเรียบร้อยแล้ว!');
   });
 
-  // 3. ตั้งเวลาเตือน (ส่งไปให้ Service Worker)
-  document.getElementById('btn-set-alarm').addEventListener('click', () => {
-    if (Notification.permission !== 'granted' || !audioCtx) {
-      alert('⚠️ กรุณากดปุ่ม "1. เปิดใช้งานระบบเสียง" ก่อนนะครับ');
+  // เพิ่มรายการยาและคำนวณเวลาเตือน
+  function addMedication() {
+    const name = document.getElementById('med-name').value;
+    const type = document.getElementById('med-type').value;
+    const time = document.getElementById('med-time').value;
+
+    if (!name || !time) {
+      alert('กรุณากรอกชื่อยาและเลือกเวลาให้ครบถ้วนครับ');
       return;
     }
 
+    if (Notification.permission !== 'granted' || !audioCtx) {
+      alert('⚠️ กรุณากดปุ่ม "1. กดปลดล็อกระบบเสียง & สิทธิ์แจ้งเตือน" ก่อนบันทึกนะครับ');
+      return;
+    }
+
+    // คำนวณเวลาถอยหลัง (มิลลิวินาที)
+    const now = new Date();
+    const [hours, minutes] = time.split(':');
+    const targetTime = new Date();
+    targetTime.setHours(hours, minutes, 0, 0);
+
+    if (targetTime <= now) {
+      targetTime.setDate(targetTime.getDate() + 1); // ถ้าเวลาผ่านมาแล้ว ให้เตือนวันถัดไป
+    }
+
+    const delay = targetTime.getTime() - now.getTime();
+
+    // แสดงรายการยาบนหน้าเว็บ
+    const medList = document.getElementById('med-list');
+    const card = document.createElement('div');
+    card.className = 'med-card';
+    card.innerHTML = `
+      <div class="med-info">
+        <h4>${selectedPet} ${name}</h4>
+        <p>${type}</p>
+      </div>
+      <div class="med-time">${time} น.</div>
+    `;
+    medList.appendChild(card);
+
+    // ส่งข้อมูลไปให้ Service Worker ตั้งเวลาเตือนเบื้องหลัง
     if (navigator.serviceWorker.controller) {
       navigator.serviceWorker.controller.postMessage({
         action: 'SCHEDULE_ALARM',
-        delay: 10000, // 10 วินาที
-        title: '🐱 Dee-Dose: ถึงเวลาทานยาแล้ว!',
-        body: '💊 ยาหลังอาหารเช้า - รับประทาน 1 เม็ดพร้อมน้ำสะอาด'
+        delay: delay,
+        title: `${selectedPet} Dee-Dose: ถึงเวลาทานยาแล้ว!`,
+        body: `💊 ได้เวลาทานยา: ${name}\nℹ️ สรรพคุณ/คำแนะนำ: ${type}`
       });
-      alert('⏱️ ตั้งเวลาเตือนในอีก 10 วินาทีเรียบร้อย! สามารถสลับไปแอปอื่นหรือพับหน้าจอได้เลย');
-    } else {
-      alert('กรุณารีเฟรชหน้าเว็บ 1 ครั้งแล้วลองอีกครั้งครับ');
     }
-  });
+
+    alert(`📌 บันทึกยา ${name} เรียบร้อยแล้ว ระบบจะเตือนเมื่อถึงเวลา ${time} น.`);
+    document.getElementById('med-name').value = '';
+  }
 </script>
 
 </body>
