@@ -38,7 +38,6 @@
             gap: 15px;
         }
 
-        /* Top Header */
         .top-header {
             display: flex;
             justify-content: space-between;
@@ -47,29 +46,20 @@
         }
 
         .brand {
-            display: flex;
-            align-items: center;
-            gap: 10px;
             font-size: 1.5rem;
             font-weight: bold;
             color: #1e293b;
-        }
-
-        .header-actions {
-            display: flex;
-            align-items: center;
-            gap: 10px;
         }
 
         .btn-orange-notify {
             background-color: #f97316;
             color: white;
             border: none;
-            padding: 8px 16px;
+            padding: 10px 18px;
             border-radius: 8px;
             font-weight: bold;
             cursor: pointer;
-            font-size: 0.9rem;
+            font-size: 0.95rem;
             box-shadow: 0 2px 4px rgba(249, 115, 22, 0.3);
         }
 
@@ -77,7 +67,6 @@
             background-color: #ea580c;
         }
 
-        /* Red Alert Banner */
         .alert-banner {
             background-color: var(--alert-bg);
             color: var(--alert-text);
@@ -89,18 +78,6 @@
             line-height: 1.5;
         }
 
-        .alert-banner .title {
-            font-weight: bold;
-            font-size: 1.05rem;
-        }
-
-        .alert-banner .note {
-            font-size: 0.9rem;
-            margin-top: 4px;
-            opacity: 0.95;
-        }
-
-        /* Main Grid (2 Columns like Image) */
         .main-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -122,7 +99,6 @@
             margin-bottom: 15px;
         }
 
-        /* Companion Box */
         .form-row {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -165,7 +141,6 @@
             font-size: 0.85rem;
             display: inline-block;
             margin-bottom: 10px;
-            position: relative;
         }
 
         .pet-avatar {
@@ -173,7 +148,6 @@
             margin: 5px 0 10px 0;
         }
 
-        /* Calendar Grid */
         .cal-header {
             display: flex;
             justify-content: space-between;
@@ -226,7 +200,6 @@
             color: #1d4ed8;
         }
 
-        /* Med List Item */
         .med-item {
             border: 1px solid var(--border);
             border-left: 4px solid var(--primary);
@@ -250,7 +223,6 @@
             margin-top: 10px;
         }
 
-        /* Modal Alarm */
         .modal {
             display: none;
             position: fixed;
@@ -279,32 +251,21 @@
 
 <div class="container">
     
-    <!-- Top Bar -->
     <div class="top-header">
-        <div class="brand">
-            🏥 Dee - Dose
-        </div>
-        <div class="header-actions">
+        <div class="brand">🏥 Dee - Dose</div>
+        <div>
             <button class="btn-orange-notify" onclick="requestNotificationPermission()">🔔 เปิดการแจ้งเตือน</button>
-            <select id="langSelect" style="width: auto; padding: 6px 10px;">
-                <option value="th">🇹🇭 ไทย</option>
-                <option value="en">🇺🇸 English</option>
-            </select>
         </div>
     </div>
 
-    <!-- แถบคำเตือนสีแดง (ตามรูปถ่าย) -->
     <div class="alert-banner">
-        <div class="title">⚠️ คำเตือน : กรณีถ้าปิดแอพทั้งการแจ้งเตือนที่ตั้งไว้ในเว็บจะไม่แจ้งเตือน !!!</div>
-        <div class="note">📌 หมายเหตุ : กดเปิดการแจ้งเตือนปุ่มสีส้มตรงหน้าเว็บด้วย 🔔🔔</div>
+        <div style="font-weight: bold;">⚠️ คำเตือน : กรณีถ้าปิดแอพทั้งการแจ้งเตือนที่ตั้งไว้ในเว็บจะไม่แจ้งเตือน !!!</div>
+        <div style="margin-top: 4px; opacity: 0.95;">📌 หมายเหตุ : กดเปิดการแจ้งเตือนปุ่มสีส้มตรงหน้าเว็บด้วย 🔔🔔</div>
     </div>
 
-    <!-- Main Grid Layout -->
     <div class="main-grid">
         
-        <!-- คอลัมน์ซ้าย -->
         <div>
-            <!-- 1. ข้อมูลผู้ใช้ & คู่หู -->
             <div class="card">
                 <h3>ข้อมูลผู้ใช้ & คู่หูดูแลสุขภาพ</h3>
                 
@@ -339,7 +300,6 @@
                 </div>
             </div>
 
-            <!-- 2. เพิ่มรายการยาใหม่ -->
             <div class="card">
                 <h3 id="formTitle">เพิ่มรายการยาใหม่</h3>
                 <input type="hidden" id="editId">
@@ -357,7 +317,7 @@
                         </div>
                         <div>
                             <label>จำนวนทานต่อครั้ง</label>
-                            <input type="number" id="medAmount" value="1" min="1">
+                            <input type="number" id="medAmount" value="1">
                         </div>
                     </div>
 
@@ -406,9 +366,7 @@
             </div>
         </div>
 
-        <!-- คอลัมน์ขวา -->
         <div>
-            <!-- 3. ตารางบันทึกการทานยา -->
             <div class="card">
                 <div class="cal-header">
                     <button class="cal-nav-btn" onclick="changeMonth(-1)">❮</button>
@@ -427,7 +385,6 @@
                 <div class="cal-grid" id="calGrid" style="margin-top: 8px;"></div>
             </div>
 
-            <!-- 4. รายการยาที่ต้องรับประทาน -->
             <div class="card">
                 <h3>รายการยาที่ต้องรับประทาน</h3>
                 <div id="medicineList"></div>
@@ -438,7 +395,6 @@
 
 </div>
 
-<!-- Modal แจ้งเตือนเวลาทานยา -->
 <div class="modal" id="alarmModal">
     <div class="modal-content">
         <div style="font-size: 3.5rem;" id="alarmPet">🐱</div>
@@ -448,7 +404,6 @@
     </div>
 </div>
 
-<!-- Modal บันทึกยารายวัน -->
 <div class="modal" id="logModal">
     <div class="modal-content">
         <h3 id="logDateTitle">บันทึกการทานยา</h3>
@@ -481,11 +436,11 @@
                         body: "ระบบเปิดการแจ้งเตือนเรียบร้อยแล้วครับ"
                     });
                 } else {
-                    alert('โปรดเปิดอนุญาตการแจ้งเตือนในตั้งค่าเบราว์เซอร์ของคุณ');
+                    alert('โปรดเปิดอนุญาตการแจ้งเตือนในการตั้งค่าเบราว์เซอร์/อุปกรณ์ของคุณ');
                 }
             });
         } else {
-            alert('เบราว์เซอร์นี้ไม่รองรับการแจ้งเตือน Notification');
+            alert('อุปกรณ์หรือเบราว์เซอร์นี้ไม่รองรับ Notification');
         }
     }
 
@@ -495,22 +450,18 @@
         document.getElementById('alarmPet').innerText = pet;
     }
 
+    // บันทึกทุกกรณี โดยไม่บล็อกหากใส่ข้อมูลไม่ครบ
     function saveMedicine() {
         unlockAudio();
-        const name = document.getElementById('medName').value.trim();
-        const dose = document.getElementById('medDose').value.trim();
-        const amount = document.getElementById('medAmount').value;
+        const name = document.getElementById('medName').value.trim() || 'รายการยาไม่มีชื่อ';
+        const dose = document.getElementById('medDose').value.trim() || '-';
+        const amount = document.getElementById('medAmount').value || '1';
         const category = document.getElementById('medCategory').value;
         const meal = document.getElementById('medMeal').value;
-        const start = document.getElementById('startDate').value;
-        const end = document.getElementById('endDate').value;
-        const time = document.getElementById('medTime').value;
+        const start = document.getElementById('startDate').value || new Date().toISOString().split('T')[0];
+        const end = document.getElementById('endDate').value || '2099-12-31';
+        const time = document.getElementById('medTime').value || '00:00';
         const editId = document.getElementById('editId').value;
-
-        if(!name || !time || !start || !end) {
-            alert("กรุณากรอกชื่อยา วันที่ และเวลาแจ้งเตือนให้ครบถ้วน");
-            return;
-        }
 
         const medObj = { id: editId ? Number(editId) : Date.now(), name, dose, amount, category, meal, start, end, time };
 
@@ -524,6 +475,7 @@
         resetForm();
         renderList();
         renderCalendar();
+        alert('บันทึกข้อมูลเรียบร้อยแล้ว');
     }
 
     function resetForm() {
@@ -550,7 +502,7 @@
             container.innerHTML += `
                 <div class="med-item">
                     <div>
-                        <strong style="color:#1e293b;">${m.name}</strong> <small style="color:#64748b;">(${m.dose || 'ไม่ระบุขนาด'})</small>
+                        <strong style="color:#1e293b;">${m.name}</strong> <small style="color:#64748b;">(${m.dose})</small>
                         <p style="font-size:0.8rem; color:#475569; margin-top:2px;">${m.category} | ครั้งละ ${m.amount}</p>
                         <p style="font-size:0.8rem; color:#2563eb; margin-top:2px;">⏰ ${m.time} น. (${m.meal})</p>
                     </div>
@@ -659,15 +611,17 @@
             if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
             if (audioCtx.state === 'suspended') audioCtx.resume();
             
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = "sine";
-            osc.frequency.setValueAtTime(880, audioCtx.currentTime);
-            gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start();
-            osc.stop(audioCtx.currentTime + 0.3);
+            const osc = audioCtx.state === 'running' ? audioCtx.createOscillator() : null;
+            if (osc) {
+                const gain = audioCtx.createGain();
+                osc.type = "sine";
+                osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.3);
+            }
 
             if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
         } catch(e) { console.log(e); }
@@ -675,12 +629,14 @@
 
     function triggerAlarm(med) {
         activeAlarmMed = med;
-        document.getElementById('alarmDetails').innerText = `💊 ยา: ${med.name} (${med.dose || '-'})\n📌 รูปแบบ: ${med.category}\n⏰ เวลา: ${med.time} น. [${med.meal}]`;
+        document.getElementById('alarmDetails').innerText = `💊 ยา: ${med.name} (${med.dose})\n📌 รูปแบบ: ${med.category}\n⏰ เวลา: ${med.time} น. [${med.meal}]`;
         document.getElementById('alarmModal').style.display = "flex";
 
+        // ยิงแจ้งเตือนเข้าระบบปฏิบัติการ (เสียงแจ้งเตือนขึ้นอยู่กับระดับเสียงการตั้งค่า Notification ของมือถือ/เครื่องคอม)
         if ('Notification' in window && Notification.permission === 'granted') {
             new Notification(`⏰ Dee - Dose ได้เวลาทานยา: ${med.name}`, {
-                body: `เวลา: ${med.time} น. (${med.meal})`
+                body: `เวลา: ${med.time} น. (${med.meal})\nขนาดยา: ${med.dose}`,
+                requireInteraction: true
             });
         }
 
