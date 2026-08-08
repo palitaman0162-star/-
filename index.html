@@ -10,7 +10,7 @@
             --secondary: #2563eb;
             --bg: #f8fafc;
             --danger: #dc2626;
-            --warning: #f97316;
+            --warning: #ea580c;
             --success: #16a34a;
         }
 
@@ -33,65 +33,75 @@
             color: white;
             font-weight: bold;
             padding: 14px;
-            border-radius: 8px;
+            border-radius: 10px;
             text-align: center;
             margin-bottom: 15px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            box-shadow: 0 4px 10px rgba(220, 38, 38, 0.25);
             font-size: 1.05rem;
+            line-height: 1.4;
         }
 
-        /* ปุ่มเปิดเสียงสีส้ม + อิโมจิโทรศัพท์ 2 อัน */
+        /* ปุ่มเปิดเสียงสีส้ม + แอนิเมชันขยับสั่น */
         .btn-sound-enable {
             background-color: var(--warning);
             color: white;
             border: none;
             width: 100%;
-            padding: 16px;
-            font-size: 1.15rem;
+            padding: 18px;
+            font-size: 1.2rem;
             font-weight: bold;
-            border-radius: 8px;
+            border-radius: 12px;
             cursor: pointer;
             margin-bottom: 20px;
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 10px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            transition: transform 0.1s ease;
+            box-shadow: 0 4px 15px rgba(234, 88, 12, 0.4);
+            transition: all 0.3s ease;
+            animation: bounce 1.5s infinite;
         }
 
-        .btn-sound-enable:active {
-            transform: scale(0.98);
+        /* ปุ่มเมื่อเปิดเสียงสำเร็จแล้ว */
+        .btn-sound-enable.active {
+            background-color: var(--success) !important;
+            box-shadow: 0 4px 15px rgba(22, 163, 74, 0.4) !important;
+            animation: none !important;
         }
 
-        /* กล่องแสดงการเตือนแบบต่อเนื่อง (ต้องกดปิดเอง) */
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+
+        /* กล่องแจ้งเตือนดังค้างต่อเนื่อง */
         .alarm-active-box {
             display: none;
             background-color: #fef2f2;
-            border: 3px solid var(--danger);
-            padding: 20px;
-            border-radius: 12px;
+            border: 4px solid var(--danger);
+            padding: 25px;
+            border-radius: 15px;
             text-align: center;
             margin-bottom: 20px;
-            animation: pulse 0.8s infinite alternate;
+            animation: pulse-alarm 0.5s infinite alternate;
         }
 
-        @keyframes pulse {
-            from { box-shadow: 0 0 5px rgba(220, 38, 38, 0.4); }
-            to { box-shadow: 0 0 25px rgba(220, 38, 38, 0.9); }
+        @keyframes pulse-alarm {
+            from { box-shadow: 0 0 10px rgba(220, 38, 38, 0.5); transform: scale(0.99); }
+            to { box-shadow: 0 0 30px rgba(220, 38, 38, 1); transform: scale(1.01); }
         }
 
         .btn-stop-alarm {
             background-color: var(--danger);
             color: white;
             border: none;
-            padding: 15px 35px;
-            font-size: 1.25rem;
+            padding: 16px 40px;
+            font-size: 1.3rem;
             font-weight: bold;
-            border-radius: 30px;
+            border-radius: 50px;
             cursor: pointer;
             margin-top: 15px;
-            box-shadow: 0 4px 10px rgba(220, 38, 38, 0.3);
+            box-shadow: 0 6px 15px rgba(220, 38, 38, 0.4);
         }
 
         .card {
@@ -108,9 +118,9 @@
         label { display: block; margin-bottom: 5px; font-weight: 500; }
         input, select {
             width: 100%;
-            padding: 10px;
+            padding: 12px;
             border: 1px solid #cbd5e1;
-            border-radius: 6px;
+            border-radius: 8px;
             box-sizing: border-box;
             font-size: 1rem;
         }
@@ -125,16 +135,16 @@
             background-color: var(--secondary);
             color: white;
             border: none;
-            padding: 12px;
+            padding: 14px;
             width: 100%;
-            border-radius: 6px;
-            font-size: 1rem;
+            border-radius: 8px;
+            font-size: 1.1rem;
             font-weight: bold;
             cursor: pointer;
         }
 
         .companion-box {
-            font-size: 3.5rem;
+            font-size: 3.8rem;
             text-align: center;
             margin: 10px 0;
         }
@@ -151,6 +161,16 @@
         }
 
         .lang-select { float: right; width: auto; }
+        
+        .browser-notice {
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            display: none;
+        }
     </style>
 </head>
 <body>
@@ -168,18 +188,22 @@
     <h1 style="color: var(--primary); margin-bottom: 5px;">💊 Dee - Dose</h1>
     <p style="margin-top: 0; color: #64748b;" id="txt-subtitle">ระบบแจ้งเตือนการรับประทานยาอัจฉริยะ</p>
 
-    <div class="alert-banner" id="txt-alert">
-        คำเตือนกรณีถ้าปัดแอพทิ้ง การแจ้งเตือนที่ตั้งไว้ในเว็บจะ ไม่แจ้งเตือน !!!
+    <div id="browserNotice" class="browser-notice">
+        💡 <b>คำแนะนำ:</b> หากเปิดผ่าน LINE / Facebook / TikTok แนะนำให้กดเมนู (...) มุมขวาบนแล้วเลือก <b>"เปิดใน Chrome/Safari"</b> เพื่อให้เสียงปลุกทำงานได้แม่นยำที่สุดเมื่อพักหน้าจอ
     </div>
 
-    <button class="btn-sound-enable" onclick="enableAudioAndNotification()">
-        📱📱 กดเปิดเสียงการแจ้งเตือนตรงนี้ 📱📱
+    <div class="alert-banner" id="txt-alert">
+        🚨 คำเตือน: กรณีถ้าปัดแอพทิ้ง การแจ้งเตือนที่ตั้งไว้ในเว็บจะไม่แจ้งเตือน !!!
+    </div>
+
+    <button class="btn-sound-enable" id="btnSound" onclick="enableAudioAndNotification()">
+        📱📱 กดเปิดเสียงการแจ้งเตือนตรงนี้ (จำเป็นต้องกด) 📱📱
     </button>
 
     <div id="alarmActiveBox" class="alarm-active-box">
-        <h1 style="color: var(--danger); margin:0;">🚨 ถึงเวลารับประทานยาแล้ว! 🚨</h1>
-        <p id="alarmActiveText" style="font-size: 1.25rem; margin: 15px 0; font-weight: bold;"></p>
-        <button class="btn-stop-alarm" onclick="stopContinuousAlarm()">กดปิดเสียงแจ้งเตือน</button>
+        <h1 style="color: var(--danger); margin:0; font-size: 2rem;">🚨 ถึงเวลารับประทานยาแล้ว! 🚨</h1>
+        <p id="alarmActiveText" style="font-size: 1.3rem; margin: 15px 0; font-weight: bold; color: #1e293b;"></p>
+        <button class="btn-stop-alarm" onclick="stopContinuousAlarm()">🔔 กดปิดเสียงแจ้งเตือนในเว็บ</button>
     </div>
 
     <div class="card">
@@ -204,7 +228,7 @@
             </div>
         </div>
         <div class="form-group">
-            <label id="txt-pet">เลือกสัตว์เลี้ยงคู่หูคอยเตือนยา</label>
+            <label id="txt-pet">เลือกสัตว์เลี้ยงคู่หูเตือนยา</label>
             <select id="petSelect" onchange="updatePetDisplay()">
                 <option value="🐶">🐶 น้องหมา (Dog)</option>
                 <option value="🐱">🐱 น้องแมว (Cat)</option>
@@ -215,11 +239,11 @@
             </select>
         </div>
         <div class="companion-box" id="petDisplay">🐶</div>
-        <p style="text-align:center; color:#64748b; font-weight: 500;" id="petMessage">"โฮ่ง! Dee - Dose พร้อมช่วยเตือนให้ทานยาตรงเวลาแล้วครับ!"</p>
+        <p style="text-align:center; color:#64748b; font-weight: 500;" id="petMessage">"โฮ่ง! Dee - Dose พร้อมช่วยเตือนให้ทานยาตรงเวลาครับ!"</p>
     </div>
 
     <div class="card">
-        <h2 id="txt-addmed">➕ บันทึก / ตั้งเวลาแจ้งเตือนการทานยา</h2>
+        <h2 id="txt-addmed">➕ เพิ่ม/ตั้งเวลา แจ้งเตือนการรับประทานยา</h2>
         <form id="medForm" onsubmit="saveMedication(event)">
             <div class="form-group">
                 <label id="txt-medname">ชื่อยา</label>
@@ -241,7 +265,7 @@
                     </select>
                 </div>
                 <div class="form-group">
-                    <label id="txt-dosage">ขนาดยา (จำนวนเม็ด/หน่วย)</label>
+                    <label id="txt-dosage">ขนาดยา (ทานกี่เม็ด/กี่หน่วย)</label>
                     <input type="number" id="medDose" placeholder="เช่น 1, 2" step="0.5" required>
                 </div>
             </div>
@@ -263,7 +287,7 @@
             </div>
 
             <div class="form-group">
-                <label id="txt-date">วัน/เดือน/ปี ที่ต้องทานยา</label>
+                <label id="txt-date">วัน/เดือน/ปี ที่ต้องรับประทาน</label>
                 <input type="date" id="medDate" required>
             </div>
 
@@ -272,14 +296,14 @@
     </div>
 
     <div class="card">
-        <h2 id="txt-list">📋 ปฏิทิน / รายการยาที่ตั้งบันทึกไว้</h2>
+        <h2 id="txt-list">📋 รายการยาที่ตั้งบันทึกไว้</h2>
         <div id="medList"></div>
     </div>
 
     <div class="card">
         <h2 id="txt-guide">💡 คำแนะนำสรรพคุณยาเบื้องต้น</h2>
         <ul style="line-height: 1.8;">
-            <li><b>พาราเซตามอล (Paracetamol):</b> บรรเทาอาการปวด และลดไข้ (ทานห่างกัน 4-6 ชั่วโมง)</li>
+            <li><b>พาราเซตามอล (Paracetamol):</b> บรรเทาอาการปวด และลดไข้ (ทานห่างกันอย่างน้อย 4-6 ชั่วโมง)</li>
             <li><b>ยาแก้อักเสบ / ยาปฏิชีวนะ:</b> ควรทานหลังอาหารทันที และกินให้ครบตามแพทย์สั่ง</li>
             <li><b>ยาลดกรดในกระเพาะ:</b> ควรทานก่อนอาหารประมาณ 30 นาที</li>
         </ul>
@@ -292,44 +316,81 @@
 <script>
     let audioCtx = null;
     let alarmInterval = null;
+    let isSoundEnabled = false;
     let medications = JSON.parse(localStorage.getItem('dee_dose_meds')) || [];
 
-    // ระบบนับจำนวนผู้เข้าใช้งาน (Analytics Check)
+    // ตรวจสอบ In-App Browsers (LINE/Facebook/TikTok)
+    function checkInAppBrowser() {
+        const ua = navigator.userAgent || navigator.vendor || window.opera;
+        if ((ua.indexOf("Line") > -1) || (ua.indexOf("FBAN") > -1) || (ua.indexOf("FBAV") > -1) || (ua.indexOf("TikTok") > -1)) {
+            document.getElementById('browserNotice').style.display = 'block';
+        }
+    }
+
+    // นับจำนวนผู้เข้าชม
     function logVisitor() {
         let visits = parseInt(localStorage.getItem('dee_dose_visits') || 0) + 1;
         localStorage.setItem('dee_dose_visits', visits);
         document.getElementById('visitorStats').innerText = `👁️ สถิติผู้ใช้งาน Dee - Dose: เข้าชมแล้ว ${visits} ครั้ง`;
     }
 
-    // เปิดใช้งาน Audio & System Notifications
+    // กดเปิดใช้งานระบบเสียง + เปลี่ยนรูปแบบปุ่ม
     function enableAudioAndNotification() {
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        audioCtx = new AudioContext();
-        
-        // เล่นเสียงสั้นๆ ปลดล็อกสิทธิ์เบราว์เซอร์
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.1);
+        try {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new AudioContext();
 
-        if ("Notification" in window) {
-            Notification.requestPermission().then(permission => {
-                if (permission === "granted") {
-                    alert("✅ ปลดล็อกระบบเสียงและการแจ้งเตือน Dee - Dose เรียบร้อยแล้ว!");
-                } else {
-                    alert("⚠️ กรุณากดอนุญาตการแจ้งเตือน (Notification) ในเบราว์เซอร์ของคุณ");
-                }
-            });
+            // เล่นเสียง Beep ทดสอบสั้นๆ
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.2);
+
+            // เปลี่ยนหน้าตาปุ่มเป็น สีเขียว active
+            const btn = document.getElementById('btnSound');
+            btn.classList.add('active');
+            btn.innerHTML = '✅ เปิดระบบเสียงเตือนเรียบร้อย! (กดเพื่อทดสอบเสียงไซเรน)';
+            isSoundEnabled = true;
+
+            // ขอสิทธิ์ Notification
+            if ("Notification" in window) {
+                Notification.requestPermission();
+            }
+
+            // ทดสอบเล่นเสียงสั้นๆ เพื่อให้ผู้ใช้มั่นใจ
+            if(isSoundEnabled) {
+                setTimeout(() => {
+                    playShortTestSound();
+                }, 300);
+            }
+        } catch(e) {
+            alert('⚠️ กรุณาเปิดผ่าน Chrome หรือ Safari เพื่อการใช้งานระบบเสียงที่สมบูรณ์');
         }
     }
 
-    // เริ่มระบบเสียงเตือนวนลูปต่อเนื่อง (ดังไม่หยุดจนกว่าจะกดปิดในเว็บ)
-    function startContinuousAlarm(medInfo) {
-        if (alarmInterval) return; // หากเสียงกำลังดังอยู่ ไม่สร้างตัววนซ้ำ
+    function playShortTestSound() {
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(950, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.8, audioCtx.currentTime);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.3);
+    }
 
-        document.getElementById('alarmActiveText').innerText = `ยา: ${medInfo.name} | ขนาดยา: ${medInfo.dose} เม็ด/ชิ้น | ช่วงเวลา: ${medInfo.meal}`;
+    // เริ่มระบบเสียงปลุกไซเรนวนลูปต่อเนื่อง
+    function startContinuousAlarm(medInfo) {
+        if (alarmInterval) return;
+
+        document.getElementById('alarmActiveText').innerText = `💊 ยา: ${medInfo.name} | ขนาดยา: ${medInfo.dose} เม็ด/ชิ้น | ${medInfo.meal}`;
         document.getElementById('alarmActiveBox').style.display = 'block';
 
         if (!audioCtx) {
@@ -337,23 +398,32 @@
             audioCtx = new AudioContext();
         }
 
-        // เล่นเสียง Beep สัญญาณเตือนความถี่สูงวนลูปตลอดเวลา
+        let toggleFreq = false;
+
         alarmInterval = setInterval(() => {
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
             const osc = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
-            osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(850, audioCtx.currentTime);
-            gain.gain.setValueAtTime(0.9, audioCtx.currentTime);
-            
+
+            osc.type = 'square'; // เสียงไซเรนความถี่สูงสะเทือน
+            const freq = toggleFreq ? 1200 : 750;
+            toggleFreq = !toggleFreq;
+
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(1.0, audioCtx.currentTime); // ดัง 100%
+
             osc.connect(gain);
             gain.connect(audioCtx.destination);
-            
+
             osc.start();
-            osc.stop(audioCtx.currentTime + 0.35);
-        }, 700);
+            osc.stop(audioCtx.currentTime + 0.22);
+        }, 250);
     }
 
-    // กดหยุดเสียงแจ้งเตือนในหน้าเว็บ
+    // กดปิดเสียงในเว็บ
     function stopContinuousAlarm() {
         if (alarmInterval) {
             clearInterval(alarmInterval);
@@ -362,7 +432,7 @@
         document.getElementById('alarmActiveBox').style.display = 'none';
     }
 
-    // บันทึกข้อมูลยาเข้า LocalStorage
+    // บันทึกยา
     function saveMedication(e) {
         e.preventDefault();
         const newMed = {
@@ -379,7 +449,7 @@
         localStorage.setItem('dee_dose_meds', JSON.stringify(medications));
         document.getElementById('medForm').reset();
         renderMedications();
-        alert("บันทึกการแจ้งเตือนยาเรียบร้อยแล้ว");
+        alert("✅ บันทึกการตั้งเตือนเรียบร้อยแล้ว");
     }
 
     function renderMedications() {
@@ -400,7 +470,7 @@
                     <small>📌 ขนาดยา: ${med.dose} เม็ด/ชิ้น | 🍽️ ${med.meal}</small><br>
                     <small>⏰ เวลาเตือน: ${med.time} น. | 📅 วันที่: ${med.date}</small>
                 </div>
-                <button onclick="deleteMed(${med.id})" style="background:var(--danger); color:white; border:none; padding:6px 12px; border-radius:4px; cursor:pointer;">ลบ</button>
+                <button onclick="deleteMed(${med.id})" style="background:var(--danger); color:white; border:none; padding:8px 14px; border-radius:6px; cursor:pointer; font-weight:bold;">ลบ</button>
             `;
             listEl.appendChild(item);
         });
@@ -412,7 +482,7 @@
         renderMedications();
     }
 
-    // เช็คเวลาจริงทุกๆ 1 วินาที
+    // ตรวจสอบเวลาจริงทุก 1 วินาที
     setInterval(() => {
         const now = new Date();
         const currentTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
@@ -420,14 +490,12 @@
 
         medications.forEach(med => {
             if (med.time === currentTime && med.date === currentDate && now.getSeconds() === 0) {
-                // เปิดเสียงปลุกต่อเนื่อง
                 startContinuousAlarm(med);
 
-                // ส่ง System Notification
                 if ("Notification" in window && Notification.permission === "granted") {
                     const pet = document.getElementById('petSelect').value;
                     new Notification(`${pet} Dee - Dose: ถึงเวลาทานยาแล้ว!`, {
-                        body: `ยา: ${med.name} (${med.dose} เม็ด/ชิ้น) - ${med.meal}`,
+                        body: `ยา: ${med.name} (${med.dose} เม็ด) - ${med.meal}`,
                         icon: 'https://cdn-icons-png.flaticon.com/512/883/883407.png'
                     });
                 }
@@ -444,7 +512,7 @@
         const lang = document.getElementById('langSelect').value;
         if(lang === 'en') {
             document.getElementById('txt-subtitle').innerText = "Smart Medication Reminder System";
-            document.getElementById('txt-profile').innerText = "👤 Profile & Companion";
+            document.getElementById('txt-profile').innerText = "👤 Profile & Pet Companion";
             document.getElementById('btn-save').innerText = "Save Reminder";
         } else if(lang === 'th') {
             document.getElementById('txt-subtitle').innerText = "ระบบแจ้งเตือนการรับประทานยาอัจฉริยะ";
@@ -453,6 +521,7 @@
         }
     }
 
+    checkInAppBrowser();
     logVisitor();
     renderMedications();
 </script>
