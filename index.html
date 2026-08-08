@@ -1,25 +1,115 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>เตือนกินยา</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dee-Dose - ระบบแจ้งเตือนการรับประทานยา</title>
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css">
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Sukhumvit Tadmai', 'Segoe UI', Arial, sans-serif; background: #f0f4f8; margin: 0; padding: 20px; color: #1e293b; }
+    .card { background: white; max-width: 420px; margin: 0 auto; border-radius: 20px; padding: 24px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); text-align: center; }
+    .pet-avatar { font-size: 55px; margin-bottom: 10px; }
+    h1 { margin: 0 0 10px 0; color: #0284c7; font-size: 24px; }
+    p { color: #64748b; font-size: 14px; margin-bottom: 20px; }
+   
+    .status-card { background: #f0f9ff; border: 1px solid #bae6fd; border-left: 5px solid #0284c7; padding: 12px; border-radius: 10px; font-size: 13.5px; text-align: left; margin-bottom: 20px; line-height: 1.5; }
+   
+    .btn { background: #0284c7; color: white; border: none; padding: 14px 20px; width: 100%; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; margin-bottom: 12px; transition: 0.2s; }
+    .btn:active { transform: scale(0.98); }
+    .btn-secondary { background: #059669; }
+   
+    .danger-zone { background: #fef2f2; border: 1px solid #fecaca; padding: 12px; border-radius: 10px; margin-top: 15px; font-size: 12px; color: #dc2626; text-align: left; }
+  </style>
 </head>
 <body>
 
-  <h1>💊 ระบบเตือนกินยา</h1>
+<div class="card">
+  <div class="pet-avatar">🐱</div>
+  <h1>Dee-Dose</h1>
+  <p>ระบบแจ้งเตือนทานยาอัตโนมัติ (PWA)</p>
 
-  <div class="box">
-    <input id="medName" placeholder="ชื่อยา เช่น Paracetamol">
-    <input id="medTime" type="time">
-    <button onclick="addMedicine()">เพิ่มการแจ้งเตือน</button>
+  <div class="status-card" id="status-text">
+    📌 <strong>สถานะ:</strong> กรุณากดปุ่มเปิดใช้งานระบบเสียงเพื่อเริ่มต้นการแจ้งเตือน
   </div>
 
-  <h2>รายการยา</h2>
-  <ul id="list"></ul>
+  <button class="btn" id="btn-unlock-sound">1. 🔔 เปิดใช้งานระบบเสียง & แจ้งเตือน</button>
+  <button class="btn btn-secondary" id="btn-set-alarm">2. ⏰ ทดสอบตั้งเตือน (ในอีก 10 วินาที)</button>
 
-  <script src="app.js"></script>
+  <div class="danger-zone">
+    ⚠️ <strong>ข้อแนะนำเพื่อให้เสียงดังทุกเครื่อง:</strong><br>
+    • เครื่อง Android ต้องเข้าไปตั้งค่าแอป ให้เลือกแบตเตอรี่เป็น <u>"ไม่จำกัด (Unrestricted)"</u><br>
+    • เครื่อง iPhone ต้องกด "เพิ่มไปยังหน้าจอโฮม (Add to Home Screen)"
+  </div>
+</div>
+
+<script>
+  let audioCtx = null;
+  let alarmBuffer = null;
+
+  // 1. ลงทะเบียน Service Worker
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').then(reg => {
+      console.log('Service Worker Registered Successfully!', reg);
+    });
+  }
+
+  // สร้างเสียงสัญญาณเตือนด้วย Synthesizer (ป้องกันปัญหาไฟล์ audio โหลดไม่มา)
+  function createAlarmSound(ctx) {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(880, ctx.currentTime); // เสียง Beep ความถี่สูง
+    gain.gain.setValueAtTime(1, ctx.currentTime);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    return { osc, gain };
+  }
+
+  // 2. ปุ่มปลดล็อกเสียง & ขอสิทธิ์ Notification
+  document.getElementById('btn-unlock-sound').addEventListener('click', async () => {
+    // ขอสิทธิ์ระบบแจ้งเตือน
+    const permission = await Notification.requestPermission();
+    if (permission !== 'granted') {
+      alert('❌ กรุณาเปิดสิทธิ์ Notification ในการตั้งค่าเบราว์เซอร์');
+      return;
+    }
+
+    // ปลดล็อก Web Audio Context (แก้ปัญหาไม่มีเสียง)
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') {
+      await audioCtx.resume();
+    }
+
+    // เล่นเสียงสั้นๆ เพื่อทดสอบ
+    const sound = createAlarmSound(audioCtx);
+    sound.osc.start();
+    sound.osc.stop(audioCtx.currentTime + 0.2);
+
+    document.getElementById('status-text').innerHTML = '✅ <strong>สถานะพร้อมใช้งาน:</strong> ปลดล็อกระบบเสียงและการแจ้งเตือนเรียบร้อยแล้ว!';
+    alert('✅ ปลดล็อกระบบเสียงสำเร็จ! ตอนนี้พร้อมรับการแจ้งเตือนแล้ว');
+  });
+
+  // 3. ตั้งเวลาเตือน (ส่งไปให้ Service Worker)
+  document.getElementById('btn-set-alarm').addEventListener('click', () => {
+    if (Notification.permission !== 'granted' || !audioCtx) {
+      alert('⚠️ กรุณากดปุ่ม "1. เปิดใช้งานระบบเสียง" ก่อนนะครับ');
+      return;
+    }
+
+    if (navigator.serviceWorker.controller) {
+      navigator.serviceWorker.controller.postMessage({
+        action: 'SCHEDULE_ALARM',
+        delay: 10000, // 10 วินาที
+        title: '🐱 Dee-Dose: ถึงเวลาทานยาแล้ว!',
+        body: '💊 ยาหลังอาหารเช้า - รับประทาน 1 เม็ดพร้อมน้ำสะอาด'
+      });
+      alert('⏱️ ตั้งเวลาเตือนในอีก 10 วินาทีเรียบร้อย! สามารถสลับไปแอปอื่นหรือพับหน้าจอได้เลย');
+    } else {
+      alert('กรุณารีเฟรชหน้าเว็บ 1 ครั้งแล้วลองอีกครั้งครับ');
+    }
+  });
+</script>
+
 </body>
 </html>
