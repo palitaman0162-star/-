@@ -6,9 +6,9 @@
     <title>ระบบแจ้งเตือนการรับประทานยา - Smart Med Reminder</title>
     <style>
         :root {
-            --primary: #2b6cb0;
+            --primary: #1a365d;
+            --secondary: #2b6cb0;
             --bg: #f7fafc;
-            --card-bg: #ffffff;
             --danger: #e53e3e;
             --warning: #dd6b20;
             --success: #38a169;
@@ -32,11 +32,12 @@
             background-color: var(--danger);
             color: white;
             font-weight: bold;
-            padding: 12px 15px;
+            padding: 14px;
             border-radius: 8px;
             text-align: center;
             margin-bottom: 15px;
             box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            font-size: 1.05rem;
         }
 
         /* ปุ่มเปิดเสียงสีส้ม */
@@ -45,7 +46,7 @@
             color: white;
             border: none;
             width: 100%;
-            padding: 14px;
+            padding: 16px;
             font-size: 1.1rem;
             font-weight: bold;
             border-radius: 8px;
@@ -58,8 +59,37 @@
             box-shadow: 0 4px 6px rgba(0,0,0,0.1);
         }
 
+        /* แถบแจ้งเตือนค้างเมื่อถึงเวลาทานยา */
+        .alarm-active-box {
+            display: none;
+            background-color: #fff5f5;
+            border: 2px solid var(--danger);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 20px;
+            animation: pulse 1s infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { box-shadow: 0 0 5px rgba(229, 62, 62, 0.4); }
+            to { box-shadow: 0 0 20px rgba(229, 62, 62, 0.9); }
+        }
+
+        .btn-stop-alarm {
+            background-color: var(--danger);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
         .card {
-            background: var(--card-bg);
+            background: #ffffff;
             padding: 20px;
             border-radius: 12px;
             box-shadow: 0 2px 8px rgba(0,0,0,0.08);
@@ -68,16 +98,8 @@
 
         h2 { margin-top: 0; color: var(--primary); }
 
-        .form-group {
-            margin-bottom: 15px;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 5px;
-            font-weight: 500;
-        }
-
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: 500; }
         input, select, textarea {
             width: 100%;
             padding: 10px;
@@ -94,7 +116,7 @@
         }
 
         .btn-submit {
-            background-color: var(--primary);
+            background-color: var(--secondary);
             color: white;
             border: none;
             padding: 12px;
@@ -106,13 +128,13 @@
         }
 
         .companion-box {
-            font-size: 2.5rem;
+            font-size: 3rem;
             text-align: center;
             margin: 10px 0;
         }
 
         .med-item {
-            border-left: 5px solid var(--primary);
+            border-left: 5px solid var(--secondary);
             background: #edf2f7;
             padding: 12px;
             margin-bottom: 10px;
@@ -122,17 +144,7 @@
             align-items: center;
         }
 
-        .badge {
-            background: #e2e8f0;
-            padding: 3px 8px;
-            border-radius: 12px;
-            font-size: 0.85rem;
-        }
-
-        .lang-select {
-            float: right;
-            width: auto;
-        }
+        .lang-select { float: right; width: auto; }
     </style>
 </head>
 <body>
@@ -147,18 +159,24 @@
         <option value="ko">🇰🇷 한국어</option>
     </select>
 
-    <h1 style="text-align: left; color: var(--primary);">💊 Smart Med Reminder</h1>
+    <h1 style="color: var(--primary);">💊 Smart Med Reminder</h1>
 
     <div class="alert-banner">
-        🚨 คำเตือน: กรณีถ้าปัดแอปทิ้ง การแจ้งเตือนที่ตั้งไว้ในเว็บจะไม่แจ้งเตือน !!!
+        คำเตือนกรณีถ้าปัดแอพทิ้ง การแจ้งเตือนที่ตั้งไว้ในเว็บจะ ไม่แจ้งเตือน !!!
     </div>
 
     <button class="btn-sound-enable" onclick="enableAudioAndNotification()">
-        📱🔔 เปิดใช้งานระบบเสียงแจ้งเตือน (กดปุ่มนี้ก่อนใช้งาน) 📱🔔
+        📱🔔 กดเปิดเสียงการแจ้งเตือนตรงนี้ 📱🔔
     </button>
 
+    <div id="alarmActiveBox" class="alarm-active-box">
+        <h1 style="color: var(--danger); margin:0;">🔔 ถึงเวลาทานยาแล้ว! 🔔</h1>
+        <p id="alarmActiveText" style="font-size: 1.2rem; margin: 10px 0;"></p>
+        <button class="btn-stop-alarm" onclick="stopContinuousAlarm()">ปิดเสียงแจ้งเตือน</button>
+    </div>
+
     <div class="card">
-        <h2 id="txt-profile">👤 โปรไฟล์ผู้ใช้ & สัตว์เลี้ยงคู่หู</h2>
+        <h2 id="txt-profile">👤 ข้อมูลผู้ใช้งาน & คู่หูสัตว์เลี้ยง</h2>
         <div class="grid-2">
             <div class="form-group">
                 <label id="txt-gender">เพศ</label>
@@ -179,21 +197,22 @@
             </div>
         </div>
         <div class="form-group">
-            <label id="txt-pet">เลือกสัตว์เลี้ยงคู่หูเตือนยา</label>
+            <label id="txt-pet">เลือกคู่หูสัตว์เลี้ยงเตือนยา</label>
             <select id="petSelect" onchange="updatePetDisplay()">
                 <option value="🐶">🐶 น้องหมา (Dog)</option>
                 <option value="🐱">🐱 น้องแมว (Cat)</option>
                 <option value="🐦">🐦 น้องนก (Bird)</option>
                 <option value="🐭">🐭 น้องหนู (Mouse)</option>
                 <option value="🐔">🐔 น้องไก่ (Chicken)</option>
+                <option value="🐷">🐷 น้องหมู (Pig)</option>
             </select>
         </div>
         <div class="companion-box" id="petDisplay">🐶</div>
-        <p style="text-align:center; color:#718096;" id="petMessage">"โฮ่ง! หนูจะช่วยเตือนให้ทานยาตรงเวลานะครับ!"</p>
+        <p style="text-align:center; color:#718096;" id="petMessage">"โฮ่ง! หนูจะอยู่ช่วยเตือนให้ทานยาตรงเวลานะครับ!"</p>
     </div>
 
     <div class="card">
-        <h2 id="txt-addmed">➕ เพิ่มรายการแจ้งเตือนการรับประทานยา</h2>
+        <h2 id="txt-addmed">➕ เพิ่ม/ปรับแต่ง การแจ้งเตือนรับประทานยา</h2>
         <form id="medForm" onsubmit="saveMedication(event)">
             <div class="form-group">
                 <label id="txt-medname">ชื่อยา</label>
@@ -215,72 +234,72 @@
                     </select>
                 </div>
                 <div class="form-group">
-                    <label id="txt-dosage">ขนาดยา (จำนวน)</label>
+                    <label id="txt-dosage">ขนาดยา (ทานกี่เม็ด/กี่หน่วย)</label>
                     <input type="number" id="medDose" placeholder="เช่น 1, 2" step="0.5" required>
                 </div>
             </div>
 
             <div class="grid-2">
                 <div class="form-group">
-                    <label id="txt-meal">เวลาทานยา</label>
+                    <label id="txt-meal">ช่วงเวลาทานยา</label>
                     <select id="medMeal">
                         <option value="ก่อนอาหาร">ก่อนอาหาร</option>
                         <option value="หลังอาหาร">หลังอาหาร</option>
-                        <option value="ก่อนนอน">ก่อนนอน</option>
                         <option value="พร้อมอาหาร">พร้อมอาหาร</option>
+                        <option value="ก่อนนอน">ก่อนนอน</option>
                     </select>
                 </div>
                 <div class="form-group">
-                    <label id="txt-time">เวลาที่แจ้งเตือน</label>
+                    <label id="txt-time">เวลาที่ต้องการให้เตือน</label>
                     <input type="time" id="medTime" required>
                 </div>
             </div>
 
             <div class="form-group">
-                <label id="txt-date">วันที่เริ่มทานยา</label>
+                <label id="txt-date">วันที่เริ่มรับประทานยา (วัน/เดือน/ปี)</label>
                 <input type="date" id="medDate" required>
             </div>
 
-            <button type="submit" class="btn-submit" id="btn-save">บันทึกการแจ้งเตือน</button>
+            <button type="submit" class="btn-submit" id="btn-save">บันทึกข้อมูลการแจ้งเตือน</button>
         </form>
     </div>
 
     <div class="card">
-        <h2 id="txt-list">📋 รายการยาที่ต้องทาน</h2>
-        <div id="medList">
-            </div>
+        <h2 id="txt-list">📋 รายการยาที่ต้องรับประทาน</h2>
+        <div id="medList"></div>
     </div>
 
     <div class="card">
-        <h2 id="txt-guide">💡 คำแนะนำสรรพคุณยาเบื้องต้น</h2>
+        <h2 id="txt-guide">💡 คำแนะนำและสรรพคุณยาเบื้องต้น</h2>
         <ul>
-            <td><b>พาราเซตามอล (Paracetamol):</b> บรรเทาอาการปวด และลดไข้ (ทานห่างกันอย่างน้อย 4-6 ชั่วโมง)</td><br>
-            <td><b>ยาแก้อักเสบ/ยาปฏิชีวนะ:</b> ต้องรับประทานให้ครบตามแพทย์สั่ง ห้ามหยุดยาเอง</td><br>
-            <td><b>ยาลดกรด/ยาทาแผลกระเพาะ:</b> มักทานก่อนอาหารประมาณ 30 นาที</td>
+            <li><b>พาราเซตามอล (Paracetamol):</b> บรรเทาอาการปวด ลดไข้ (ทานห่างกัน 4-6 ชั่วโมง)</li>
+            <li><b>ยาแก้อักเสบ / ยาปฏิชีวนะ:</b> ควรกินหลังอาหารทันที และกินให้ครบตามแพทย์สั่ง</li>
+            <li><b>ยาลดกรดในกระเพาะ:</b> ควรกินก่อนอาหารประมาณ 30 นาที</li>
         </ul>
     </div>
+
+    <div style="text-align:center; color:#a0aec0; font-size:0.9rem;" id="visitorStats"></div>
 
 </div>
 
 <script>
     let audioCtx = null;
+    let alarmInterval = null;
     let medications = JSON.parse(localStorage.getItem('medications')) || [];
 
-    // บันทึกการเข้าใช้งาน (Analytics Check Log)
+    // นับจำนวนการเข้าใช้งาน
     function logVisitor() {
-        let visits = localStorage.getItem('visit_count') || 0;
-        visits = parseInt(visits) + 1;
+        let visits = parseInt(localStorage.getItem('visit_count') || 0) + 1;
         localStorage.setItem('visit_count', visits);
-        console.log(`จำนวนครั้งที่เข้ามาใช้งานเว็บนี้: ${visits} ครั้ง`);
+        document.getElementById('visitorStats').innerText = `👁️ จำนวนครั้งที่กลุ่มคุณเข้ามาใช้งานเว็บนี้: ${visits} ครั้ง`;
     }
 
-    // เปิดใช้งาน Audio และ Permission Notification (ต้องถูกกดจากปุ่มสีส้ม)
+    // เปิดใช้งาน AudioContext (ปลดล็อกข้อจำกัดเบราว์เซอร์)
     function enableAudioAndNotification() {
-        // Unlock Web Audio API
         const AudioContext = window.AudioContext || window.webkitAudioContext;
         audioCtx = new AudioContext();
         
-        // เล่นเสียง Beep สั้นๆ เพื่อ Unlock
+        // เล่นเสียง Beep สั้นเพื่อ Unlock สิทธิ์การเล่นเสียง
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.connect(gain);
@@ -288,46 +307,55 @@
         osc.start();
         osc.stop(audioCtx.currentTime + 0.1);
 
-        // ขอสิทธิ์ระบบแจ้งเตือน Notification
         if ("Notification" in window) {
             Notification.requestPermission().then(permission => {
                 if (permission === "granted") {
-                    alert("✅ เปิดใช้งานระบบเสียงและการแจ้งเตือนเรียบร้อยแล้ว!");
+                    alert("✅ ปลดล็อกระบบเสียงและการแจ้งเตือนเรียบร้อยแล้ว!");
                 } else {
-                    alert("⚠️ กรุณนอนุญาตการแจ้งเตือน (Notification) ในเบราว์เซอร์ของคุณ");
+                    alert("⚠️ กรุณากดอนุญาตการแจ้งเตือน (Notification) ในเบราว์เซอร์");
                 }
             });
         }
     }
 
-    // เสียงสัญญาณเตือน (Alarm Beep)
-    function playAlarmSound() {
+    // เริ่มเล่นเสียงปลุกเตือนแบบต่อเนื่องจนกว่าจะมากดปิดในเว็บ
+    function startContinuousAlarm(medInfo) {
+        if (alarmInterval) return; // หากเสียงกำลังดังอยู่ ไม่ต้องเริ่มซ้ำ
+
+        document.getElementById('alarmActiveText').innerText = `ยา: ${medInfo.name} (${medInfo.dose} เม็ด/ชิ้น) - ${medInfo.meal}`;
+        document.getElementById('alarmActiveBox').style.display = 'block';
+
         if (!audioCtx) {
             const AudioContext = window.AudioContext || window.webkitAudioContext;
             audioCtx = new AudioContext();
         }
 
-        // เล่นเสียงวนลูปหลายๆ ครั้งเพื่อความดังและต่อเนื่อง
-        let count = 0;
-        const interval = setInterval(() => {
+        // วนลูปเล่นเสียง Beep ความถี่สูงทุกๆ 0.8 วินาทีอย่างไม่สิ้นสุด
+        alarmInterval = setInterval(() => {
             const osc = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(880, audioCtx.currentTime); // เสียงความถี่สูง
-            gain.gain.setValueAtTime(1, audioCtx.currentTime);
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(900, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.8, audioCtx.currentTime);
             
             osc.connect(gain);
             gain.connect(audioCtx.destination);
             
             osc.start();
-            osc.stop(audioCtx.currentTime + 0.5);
-            
-            count++;
-            if (count >= 10) clearInterval(interval); // เตือนซ้ำ 10 ครั้ง
+            osc.stop(audioCtx.currentTime + 0.4);
         }, 800);
     }
 
-    // บันทึกข้อมูลยา
+    // ฟังก์ชันกดปิดเสียงปลุกในหน้าเว็บ
+    function stopContinuousAlarm() {
+        if (alarmInterval) {
+            clearInterval(alarmInterval);
+            alarmInterval = null;
+        }
+        document.getElementById('alarmActiveBox').style.display = 'none';
+    }
+
+    // บันทึก/คีย์จำข้อมูลยา
     function saveMedication(e) {
         e.preventDefault();
         const newMed = {
@@ -347,13 +375,12 @@
         alert("บันทึกการแจ้งเตือนเรียบร้อยแล้ว");
     }
 
-    // แสดงรายการยา
     function renderMedications() {
         const listEl = document.getElementById('medList');
         listEl.innerHTML = '';
 
         if (medications.length === 0) {
-            listEl.innerHTML = '<p style="text-align:center; color:#a0aec0;">ยังไม่มีรายการยาที่บันทึกไว้</p>';
+            listEl.innerHTML = '<p style="text-align:center; color:#a0aec0;">ยังไม่มีรายการยาที่ตั้งไว้</p>';
             return;
         }
 
@@ -363,7 +390,7 @@
             item.innerHTML = `
                 <div>
                     <strong>${med.name}</strong> (${med.category})<br>
-                    <small>💊 ทานจำนวน: ${med.dose} เม็ด/ชิ้น | 🍽️ ${med.meal}</small><br>
+                    <small>💊 รับประทาน: ${med.dose} เม็ด/ชิ้น | 🍽️ ${med.meal}</small><br>
                     <small>⏰ เวลา: ${med.time} น. | 📅 วันที่: ${med.date}</small>
                 </div>
                 <button onclick="deleteMed(${med.id})" style="background:var(--danger); color:white; border:none; padding:6px 10px; border-radius:4px; cursor:pointer;">ลบ</button>
@@ -378,7 +405,7 @@
         renderMedications();
     }
 
-    // ระบบเช็คเวลาสำหรับส่งการแจ้งเตือนและเล่นเสียง
+    // ระบบตรวจสอบเวลาทุกๆ 1 วินาที
     setInterval(() => {
         const now = new Date();
         const currentTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
@@ -386,14 +413,14 @@
 
         medications.forEach(med => {
             if (med.time === currentTime && med.date === currentDate && now.getSeconds() === 0) {
-                // เล่นเสียงเตือนหลายๆ รอบ
-                playAlarmSound();
+                // เริ่มระบบเสียงดังต่อเนื่อง
+                startContinuousAlarm(med);
 
-                // ส่ง System Notification
+                // ส่งการแจ้งเตือนระบบ Notification
                 if ("Notification" in window && Notification.permission === "granted") {
                     const pet = document.getElementById('petSelect').value;
                     new Notification(`${pet} ถึงเวลาทานยาแล้ว!`, {
-                        body: `ยา: ${med.name} (${med.dose} เม็ด/ชิ้น) - ${med.meal}`,
+                        body: `ยา: ${med.name} (${med.dose} เม็ด) - ${med.meal}`,
                         icon: 'https://cdn-icons-png.flaticon.com/512/883/883407.png'
                     });
                 }
@@ -401,25 +428,22 @@
         });
     }, 1000);
 
-    // อัปเดตการแสดงผลสัตว์เลี้ยง
     function updatePetDisplay() {
         const pet = document.getElementById('petSelect').value;
         document.getElementById('petDisplay').innerText = pet;
     }
 
-    // เปลี่ยนภาษา (ตัวอย่างโครงสร้าง)
     function changeLanguage() {
         const lang = document.getElementById('langSelect').value;
         if(lang === 'en') {
-            document.getElementById('txt-profile').innerText = "👤 Profile & Pet Companion";
+            document.getElementById('txt-profile').innerText = "👤 User Profile & Pet Companion";
             document.getElementById('btn-save').innerText = "Save Reminder";
         } else if(lang === 'th') {
-            document.getElementById('txt-profile').innerText = "👤 โปรไฟล์ผู้ใช้ & สัตว์เลี้ยงคู่หู";
-            document.getElementById('btn-save').innerText = "บันทึกการแจ้งเตือน";
+            document.getElementById('txt-profile').innerText = "👤 ข้อมูลผู้ใช้งาน & คู่หูสัตว์เลี้ยง";
+            document.getElementById('btn-save').innerText = "บันทึกข้อมูลการแจ้งเตือน";
         }
     }
 
-    // เริ่มต้นระบบ
     logVisitor();
     renderMedications();
 </script>
