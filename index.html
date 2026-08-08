@@ -41,7 +41,7 @@
             line-height: 1.4;
         }
 
-        /* ปุ่มเปิดเสียงสีส้ม + แอนิเมชันขยับสั่น */
+        /* ปุ่มเปิดเสียงสีส้ม พร้อมสเตตัสการเปิด */
         .btn-sound-enable {
             background-color: var(--warning);
             color: white;
@@ -62,7 +62,6 @@
             animation: bounce 1.5s infinite;
         }
 
-        /* ปุ่มเมื่อเปิดเสียงสำเร็จแล้ว */
         .btn-sound-enable.active {
             background-color: var(--success) !important;
             box-shadow: 0 4px 15px rgba(22, 163, 74, 0.4) !important;
@@ -74,7 +73,7 @@
             50% { transform: translateY(-4px); }
         }
 
-        /* กล่องแจ้งเตือนดังค้างต่อเนื่อง */
+        /* กล่องแสดงการปลุกเมื่อถึงเวลา */
         .alarm-active-box {
             display: none;
             background-color: #fef2f2;
@@ -161,7 +160,7 @@
         }
 
         .lang-select { float: right; width: auto; }
-        
+
         .browser-notice {
             background: #e0f2fe;
             color: #0369a1;
@@ -189,7 +188,7 @@
     <p style="margin-top: 0; color: #64748b;" id="txt-subtitle">ระบบแจ้งเตือนการรับประทานยาอัจฉริยะ</p>
 
     <div id="browserNotice" class="browser-notice">
-        💡 <b>คำแนะนำ:</b> หากเปิดผ่าน LINE / Facebook / TikTok แนะนำให้กดเมนู (...) มุมขวาบนแล้วเลือก <b>"เปิดใน Chrome/Safari"</b> เพื่อให้เสียงปลุกทำงานได้แม่นยำที่สุดเมื่อพักหน้าจอ
+        💡 <b>คำแนะนำ:</b> หากเปิดผ่าน LINE / Facebook / TikTok แนะนำให้กดเมนู (...) แล้วเลือก <b>"เปิดใน Chrome/Safari"</b> เพื่อให้เบราว์เซอร์ส่งสัญญาณเตือนได้เต็มประสิทธิภาพ
     </div>
 
     <div class="alert-banner" id="txt-alert">
@@ -197,7 +196,7 @@
     </div>
 
     <button class="btn-sound-enable" id="btnSound" onclick="enableAudioAndNotification()">
-        📱📱 กดเปิดเสียงการแจ้งเตือนตรงนี้ (จำเป็นต้องกด) 📱📱
+        📱📱 กดเปิดเสียงการแจ้งเตือนตรงนี้ (จำเป็นต้องกดก่อน) 📱📱
     </button>
 
     <div id="alarmActiveBox" class="alarm-active-box">
@@ -316,10 +315,8 @@
 <script>
     let audioCtx = null;
     let alarmInterval = null;
-    let isSoundEnabled = false;
     let medications = JSON.parse(localStorage.getItem('dee_dose_meds')) || [];
 
-    // ตรวจสอบ In-App Browsers (LINE/Facebook/TikTok)
     function checkInAppBrowser() {
         const ua = navigator.userAgent || navigator.vendor || window.opera;
         if ((ua.indexOf("Line") > -1) || (ua.indexOf("FBAN") > -1) || (ua.indexOf("FBAV") > -1) || (ua.indexOf("TikTok") > -1)) {
@@ -327,66 +324,41 @@
         }
     }
 
-    // นับจำนวนผู้เข้าชม
     function logVisitor() {
         let visits = parseInt(localStorage.getItem('dee_dose_visits') || 0) + 1;
         localStorage.setItem('dee_dose_visits', visits);
         document.getElementById('visitorStats').innerText = `👁️ สถิติผู้ใช้งาน Dee - Dose: เข้าชมแล้ว ${visits} ครั้ง`;
     }
 
-    // กดเปิดใช้งานระบบเสียง + เปลี่ยนรูปแบบปุ่ม
     function enableAudioAndNotification() {
         try {
             const AudioContext = window.AudioContext || window.webkitAudioContext;
             audioCtx = new AudioContext();
 
-            // เล่นเสียง Beep ทดสอบสั้นๆ
+            // เล่นเสียงทดสอบระบบทันทีเมื่อปลดล็อก
             const osc = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
             osc.type = 'square';
-            osc.frequency.setValueAtTime(880, audioCtx.currentTime);
-            gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+            osc.frequency.setValueAtTime(950, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.8, audioCtx.currentTime);
             osc.connect(gain);
             gain.connect(audioCtx.destination);
             osc.start();
-            osc.stop(audioCtx.currentTime + 0.2);
+            osc.stop(audioCtx.currentTime + 0.3);
 
-            // เปลี่ยนหน้าตาปุ่มเป็น สีเขียว active
             const btn = document.getElementById('btnSound');
             btn.classList.add('active');
-            btn.innerHTML = '✅ เปิดระบบเสียงเตือนเรียบร้อย! (กดเพื่อทดสอบเสียงไซเรน)';
-            isSoundEnabled = true;
+            btn.innerHTML = '✅ เปิดระบบเสียงเตือนเรียบร้อยแล้ว!';
 
-            // ขอสิทธิ์ Notification
             if ("Notification" in window) {
                 Notification.requestPermission();
             }
-
-            // ทดสอบเล่นเสียงสั้นๆ เพื่อให้ผู้ใช้มั่นใจ
-            if(isSoundEnabled) {
-                setTimeout(() => {
-                    playShortTestSound();
-                }, 300);
-            }
         } catch(e) {
-            alert('⚠️ กรุณาเปิดผ่าน Chrome หรือ Safari เพื่อการใช้งานระบบเสียงที่สมบูรณ์');
+            alert('⚠️ เบราว์เซอร์นี้จำกัดสิทธิ์เสียง กรุณาเปิดผ่าน Chrome หรือ Safari โดยตรง');
         }
     }
 
-    function playShortTestSound() {
-        if (!audioCtx) return;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(950, audioCtx.currentTime);
-        gain.gain.setValueAtTime(0.8, audioCtx.currentTime);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.3);
-    }
-
-    // เริ่มระบบเสียงปลุกไซเรนวนลูปต่อเนื่อง
+    // เสียงไซเรนปลุกความถี่สูงแบบสลับโทน
     function startContinuousAlarm(medInfo) {
         if (alarmInterval) return;
 
@@ -408,12 +380,12 @@
             const osc = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
 
-            osc.type = 'square'; // เสียงไซเรนความถี่สูงสะเทือน
-            const freq = toggleFreq ? 1200 : 750;
+            osc.type = 'square';
+            const freq = toggleFreq ? 1400 : 850;
             toggleFreq = !toggleFreq;
 
             osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-            gain.gain.setValueAtTime(1.0, audioCtx.currentTime); // ดัง 100%
+            gain.gain.setValueAtTime(1.0, audioCtx.currentTime);
 
             osc.connect(gain);
             gain.connect(audioCtx.destination);
@@ -423,7 +395,6 @@
         }, 250);
     }
 
-    // กดปิดเสียงในเว็บ
     function stopContinuousAlarm() {
         if (alarmInterval) {
             clearInterval(alarmInterval);
@@ -432,7 +403,6 @@
         document.getElementById('alarmActiveBox').style.display = 'none';
     }
 
-    // บันทึกยา
     function saveMedication(e) {
         e.preventDefault();
         const newMed = {
@@ -482,7 +452,6 @@
         renderMedications();
     }
 
-    // ตรวจสอบเวลาจริงทุก 1 วินาที
     setInterval(() => {
         const now = new Date();
         const currentTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
