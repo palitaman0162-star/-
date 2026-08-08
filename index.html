@@ -1,6 +1,514 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dee - Dose | ระบบแจ้งเตือนการรับประทานยา</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --secondary: #2563eb;
+            --bg: #f8fafc;
+            --danger: #dc2626;
+            --warning: #ea580c;
+            --success: #16a34a;
+        }
+
+        body {
+            font-family: 'Kanit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg);
+            color: #1e293b;
+            margin: 0;
+            padding: 15px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 0 auto;
+        }
+
+        /* แถบคำเตือนสีแดง */
+        .alert-banner {
+            background-color: var(--danger);
+            color: white;
+            font-weight: bold;
+            padding: 14px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 10px rgba(220, 38, 38, 0.25);
+            font-size: 1.05rem;
+            line-height: 1.4;
+        }
+
+        /* ปุ่มเปิดเสียงแจ้งเตือน */
+        .btn-sound-enable {
+            background-color: var(--warning);
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 18px;
+            font-size: 1.15rem;
+            font-weight: bold;
+            border-radius: 12px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 15px rgba(234, 88, 12, 0.4);
+            transition: all 0.3s ease;
+            animation: bounce 1.5s infinite;
+        }
+
+        .btn-sound-enable.active {
+            background-color: var(--success) !important;
+            box-shadow: 0 4px 15px rgba(22, 163, 74, 0.4) !important;
+            animation: none !important;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+
+        /* กล่องแจ้งเตือนสัญญาณปลุก */
+        .alarm-active-box {
+            display: none;
+            background-color: #fef2f2;
+            border: 4px solid var(--danger);
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 20px;
+            animation: pulse-alarm 0.5s infinite alternate;
+        }
+
+        @keyframes pulse-alarm {
+            from { box-shadow: 0 0 10px rgba(220, 38, 38, 0.5); transform: scale(0.99); }
+            to { box-shadow: 0 0 30px rgba(220, 38, 38, 1); transform: scale(1.01); }
+        }
+
+        .btn-stop-alarm {
+            background-color: var(--danger);
+            color: white;
+            border: none;
+            padding: 16px 40px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 15px;
+            box-shadow: 0 6px 15px rgba(220, 38, 38, 0.4);
+        }
+
+        .card {
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+            margin-bottom: 20px;
+        }
+
+        h2 { margin-top: 0; color: var(--primary); }
+
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: 500; }
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 1rem;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .btn-submit {
+            background-color: var(--secondary);
+            color: white;
+            border: none;
+            padding: 14px;
+            width: 100%;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .companion-box {
+            font-size: 3.8rem;
+            text-align: center;
+            margin: 10px 0;
+        }
+
+        .med-item {
+            border-left: 5px solid var(--secondary);
+            background: #f1f5f9;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 0 8px 8px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .lang-select { float: right; width: auto; }
+
+        .browser-notice {
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <select id="langSelect" class="lang-select" onchange="changeLanguage()">
+        <option value="th">🇹🇭 ไทย</option>
+        <option value="en">🇺🇸 English</option>
+        <option value="es">🇪🇸 Español</option>
+        <option value="ja">🇯🇵 日本語</option>
+        <option value="ko">🇰🇷 한국어</option>
+    </select>
+
+    <h1 style="color: var(--primary); margin-bottom: 5px;">💊 Dee - Dose</h1>
+    <p style="margin-top: 0; color: #64748b;" id="txt-subtitle">ระบบแจ้งเตือนการรับประทานยาอัจฉริยะ</p>
+
+    <div id="browserNotice" class="browser-notice">
+        💡 <b>คำแนะนำ:</b> หากเปิดใน LINE / Facebook / TikTok แนะนำให้กดเมนู (...) แล้วเลือก <b>"เปิดใน Chrome/Safari"</b> เพื่อให้ระบบทำงานได้เต็มประสิทธิภาพ
+    </div>
+
+    <div class="alert-banner" id="txt-alert">
+        🚨 คำเตือน: กรณีถ้าปัดแอพทิ้ง การแจ้งเตือนที่ตั้งไว้ในเว็บจะไม่แจ้งเตือน !!!
+    </div>
+
+    <button class="btn-sound-enable" id="btnSound" onclick="enableAudioAndNotification()">
+        📱📱 กดเปิดเสียงการแจ้งเตือนตรงนี้ (จำเป็นต้องกดก่อนใช้งาน) 📱📱
+    </button>
+
+    <div id="alarmActiveBox" class="alarm-active-box">
+        <h1 style="color: var(--danger); margin:0; font-size: 2rem;">🚨 ถึงเวลารับประทานยาแล้ว! 🚨</h1>
+        <p id="alarmActiveText" style="font-size: 1.3rem; margin: 15px 0; font-weight: bold; color: #1e293b;"></p>
+        <button class="btn-stop-alarm" onclick="stopContinuousAlarm()">🔔 กดปิดเสียงแจ้งเตือนในเว็บ</button>
+    </div>
+
+    <div class="card">
+        <h2 id="txt-profile">👤 โปรไฟล์ผู้ใช้งาน & สัตว์เลี้ยงคู่หู</h2>
+        <div class="grid-2">
+            <div class="form-group">
+                <label id="txt-gender">เพศ</label>
+                <select id="userGender">
+                    <option value="male">ชาย</option>
+                    <option value="female">หญิง</option>
+                    <option value="other">อื่นๆ</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label id="txt-age">ช่วงวัย</label>
+                <select id="userAge">
+                    <option value="child">เด็ก</option>
+                    <option value="teen">วัยรุ่น</option>
+                    <option value="adult">ผู้ใหญ่</option>
+                    <option value="elderly">ผู้สูงอายุ</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label id="txt-pet">เลือกสัตว์เลี้ยงคู่หูเตือนยา</label>
+            <select id="petSelect" onchange="updatePetDisplay()">
+                <option value="🐶">🐶 น้องหมา (Dog)</option>
+                <option value="🐱">🐱 น้องแมว (Cat)</option>
+                <option value="🐭">🐭 น้องหนู (Mouse)</option>
+                <option value="🐔">🐔 น้องไก่ (Chicken)</option>
+                <option value="🐷">🐷 น้องหมู (Pig)</option>
+                <option value="🐦">🐦 น้องนก (Bird)</option>
+            </select>
+        </div>
+        <div class="companion-box" id="petDisplay">🐶</div>
+        <p style="text-align:center; color:#64748b; font-weight: 500;" id="petMessage">"โฮ่ง! Dee - Dose พร้อมเตือนให้ทานยาตรงเวลาครับ!"</p>
+    </div>
+
+    <div class="card">
+        <h2 id="txt-addmed">➕ เพิ่ม/ตั้งเวลา แจ้งเตือนการรับประทานยา</h2>
+        <form id="medForm" onsubmit="saveMedication(event)">
+            <div class="form-group">
+                <label id="txt-medname">ชื่อยา</label>
+                <input type="text" id="medName" placeholder="เช่น พาราเซตามอล, ยาลดความดัน" required>
+            </div>
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label id="txt-medcategory">หมวดหมู่ยา</label>
+                    <select id="medCategory">
+                        <option value="แคปซูล">แคปซูล</option>
+                        <option value="แบบเม็ด">แบบเม็ด</option>
+                        <option value="ผงละลายน้ำ">ผงละลายน้ำ</option>
+                        <option value="ยาทา">ยาทา</option>
+                        <option value="ยาหยอด">ยาหยอด</option>
+                        <option value="ยาพ่น">ยาพ่น</option>
+                        <option value="ยาฉีด">ยาฉีด</option>
+                        <option value="แบบแผง">แบบแผง</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label id="txt-dosage">ขนาดยา (ทานกี่เม็ด/กี่หน่วย)</label>
+                    <input type="number" id="medDose" placeholder="เช่น 1, 2" step="0.5" required>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label id="txt-meal">ช่วงเวลาทานยา</label>
+                    <select id="medMeal">
+                        <option value="ก่อนอาหาร">ก่อนอาหาร</option>
+                        <option value="หลังอาหาร">หลังอาหาร</option>
+                        <option value="พร้อมอาหาร">พร้อมอาหาร</option>
+                        <option value="ก่อนนอน">ก่อนนอน</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label id="txt-time">เวลาที่แจ้งเตือน (นาฬิกาปลุก)</label>
+                    <input type="time" id="medTime" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label id="txt-date">วัน/เดือน/ปี ที่ต้องรับประทาน</label>
+                <input type="date" id="medDate" required>
+            </div>
+
+            <button type="submit" class="btn-submit" id="btn-save">บันทึกข้อมูลการตั้งเตือน</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2 id="txt-list">📋 รายการยาที่ตั้งบันทึกไว้</h2>
+        <div id="medList"></div>
+    </div>
+
+    <div class="card">
+        <h2 id="txt-guide">💡 คำแนะนำสรรพคุณยาเบื้องต้น</h2>
+        <ul style="line-height: 1.8;">
+            <li><b>พาราเซตามอล (Paracetamol):</b> บรรเทาอาการปวด และลดไข้ (ทานห่างกันอย่างน้อย 4-6 ชั่วโมง)</li>
+            <li><b>ยาแก้อักเสบ / ยาปฏิชีวนะ:</b> ควรทานหลังอาหารทันที และกินให้ครบตามแพทย์สั่ง</li>
+            <li><b>ยาลดกรดในกระเพาะ:</b> ควรทานก่อนอาหารประมาณ 30 นาที</li>
+        </ul>
+    </div>
+
+    <div style="text-align:center; color:#94a3b8; font-size:0.95rem; margin-top: 15px;" id="visitorStats"></div>
+
+</div>
+
+<script>
+    let audioCtx = null;
+    let alarmInterval = null;
+    let medications = JSON.parse(localStorage.getItem('dee_dose_meds')) || [];
+
+    function checkInAppBrowser() {
+        const ua = navigator.userAgent || navigator.vendor || window.opera;
+        if ((ua.indexOf("Line") > -1) || (ua.indexOf("FBAN") > -1) || (ua.indexOf("FBAV") > -1) || (ua.indexOf("TikTok") > -1)) {
+            document.getElementById('browserNotice').style.display = 'block';
+        }
+    }
+
+    function logVisitor() {
+        let visits = parseInt(localStorage.getItem('dee_dose_visits') || 0) + 1;
+        localStorage.setItem('dee_dose_visits', visits);
+        document.getElementById('visitorStats').innerText = `👁️ สถิติผู้ใช้งาน Dee - Dose: เข้าชมแล้ว ${visits} ครั้ง`;
+    }
+
+    // เปิดสิทธิ์ระบบเสียง
+    function enableAudioAndNotification() {
+        try {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new AudioContext();
+
+            // เล่นเสียง Beep ทดสอบทันที
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(1000, audioCtx.currentTime);
+            gain.gain.setValueAtTime(1.0, audioCtx.currentTime);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.25);
+
+            // เปลี่ยนปุ่มเป็นสีเขียว
+            const btn = document.getElementById('btnSound');
+            btn.classList.add('active');
+            btn.innerHTML = '✅ ระบบเสียงพร้อมใช้งานแล้ว!';
+
+            // ขออนุญาต Notification
+            if ("Notification" in window) {
+                Notification.requestPermission();
+            }
+        } catch(e) {
+            alert('⚠️ กรุณาเปิดผ่าน Chrome หรือ Safari เพื่อการใช้งานระบบเสียงปลุกที่สมบูรณ์');
+        }
+    }
+
+    // เสียงไซเรนปลุกความถี่สูงแบบ Continuous Alarm
+    function startContinuousAlarm(medInfo) {
+        if (alarmInterval) return;
+
+        document.getElementById('alarmActiveText').innerText = `💊 ยา: ${medInfo.name} | ขนาดยา: ${medInfo.dose} เม็ด/ชิ้น | ${medInfo.meal}`;
+        document.getElementById('alarmActiveBox').style.display = 'block';
+
+        if (!audioCtx) {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new AudioContext();
+        }
+
+        let toggleFreq = false;
+
+        alarmInterval = setInterval(() => {
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+
+            osc.type = 'square';
+            const freq = toggleFreq ? 1450 : 800;
+            toggleFreq = !toggleFreq;
+
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(1.0, audioCtx.currentTime);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.2);
+        }, 220);
+    }
+
+    function stopContinuousAlarm() {
+        if (alarmInterval) {
+            clearInterval(alarmInterval);
+            alarmInterval = null;
+        }
+        document.getElementById('alarmActiveBox').style.display = 'none';
+    }
+
+    function saveMedication(e) {
+        e.preventDefault();
+        const newMed = {
+            id: Date.now(),
+            name: document.getElementById('medName').value,
+            category: document.getElementById('medCategory').value,
+            dose: document.getElementById('medDose').value,
+            meal: document.getElementById('medMeal').value,
+            time: document.getElementById('medTime').value,
+            date: document.getElementById('medDate').value
+        };
+
+        medications.push(newMed);
+        localStorage.setItem('dee_dose_meds', JSON.stringify(medications));
+        document.getElementById('medForm').reset();
+        renderMedications();
+        alert("✅ บันทึกการตั้งเตือนเรียบร้อยแล้ว");
+    }
+
+    function renderMedications() {
+        const listEl = document.getElementById('medList');
+        listEl.innerHTML = '';
+
+        if (medications.length === 0) {
+            listEl.innerHTML = '<p style="text-align:center; color:#94a3b8;">ยังไม่มีรายการยาที่บันทึกไว้</p>';
+            return;
+        }
+
+        medications.forEach(med => {
+            const item = document.createElement('div');
+            item.className = 'med-item';
+            item.innerHTML = `
+                <div>
+                    <strong>💊 ${med.name}</strong> <small>(${med.category})</small><br>
+                    <small>📌 ขนาดยา: ${med.dose} เม็ด/ชิ้น | 🍽️ ${med.meal}</small><br>
+                    <small>⏰ เวลาเตือน: ${med.time} น. | 📅 วันที่: ${med.date}</small>
+                </div>
+                <button onclick="deleteMed(${med.id})" style="background:var(--danger); color:white; border:none; padding:8px 14px; border-radius:6px; cursor:pointer; font-weight:bold;">ลบ</button>
+            `;
+            listEl.appendChild(item);
+        });
+    }
+
+    function deleteMed(id) {
+        medications = medications.filter(m => m.id !== id);
+        localStorage.setItem('dee_dose_meds', JSON.stringify(medications));
+        renderMedications();
+    }
+
+    // ตรวจจับเวลาจริงทุก 1 วินาที
+    setInterval(() => {
+        const now = new Date();
+        const currentTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        const currentDate = now.toISOString().split('T')[0];
+
+        medications.forEach(med => {
+            if (med.time === currentTime && med.date === currentDate && now.getSeconds() === 0) {
+                startContinuousAlarm(med);
+
+                if ("Notification" in window && Notification.permission === "granted") {
+                    const pet = document.getElementById('petSelect').value;
+                    const notif = new Notification(`${pet} Dee - Dose: ถึงเวลาทานยาแล้ว!`, {
+                        body: `ยา: ${med.name} (${med.dose} เม็ด) - ${med.meal} (กดตรงนี้เพื่อเปิดเว็บกดปิดเสียง)`,
+                        icon: 'https://cdn-icons-png.flaticon.com/512/883/883407.png',
+                        requireInteraction: true
+                    });
+
+                    notif.onclick = function() {
+                        window.focus();
+                        startContinuousAlarm(med);
+                    };
+                }
+            }
+        });
+    }, 1000);
+
+    function updatePetDisplay() {
+        const pet = document.getElementById('petSelect').value;
+        document.getElementById('petDisplay').innerText = pet;
+    }
+
+    function changeLanguage() {
+        const lang = document.getElementById('langSelect').value;
+        if(lang === 'en') {
+            document.getElementById('txt-subtitle').innerText = "Smart Medication Reminder System";
+            document.getElementById('txt-profile').innerText = "👤 Profile & Pet Companion";
+            document.getElementById('btn-save').innerText = "Save Reminder";
+        } else if(lang === 'th') {
+            document.getElementById('txt-subtitle').innerText = "ระบบแจ้งเตือนการรับประทานยาอัจฉริยะ";
+            document.getElementById('txt-profile').innerText = "👤 โปรไฟล์ผู้ใช้งาน & สัตว์เลี้ยงคู่หู";
+            document.getElementById('btn-save').innerText = "บันทึกข้อมูลการตั้งเตือน";
+        }
+    }
+
+    checkInAppBrowser();
+    logVisitor();
+    renderMedications();
+</script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="th">
+<head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>DEE-DOSE.COM</title>
