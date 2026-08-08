@@ -269,6 +269,14 @@
             <div class="card">
                 <h3>ข้อมูลผู้ใช้ & คู่หูดูแลสุขภาพ</h3>
                 
+                <div style="margin-bottom: 15px;">
+                    <label>ภาษา / Language</label>
+                    <select id="userLang" onchange="changeLanguage()">
+                        <option value="th" selected>🇹🇭 ภาษาไทย (Thai)</option>
+                        <option value="en">🇬🇧 English</option>
+                    </select>
+                </div>
+
                 <div class="form-row">
                     <div>
                         <label>เพศ</label>
@@ -426,6 +434,16 @@
     }
     window.addEventListener('click', unlockAudio, { once: true });
 
+    function changeLanguage() {
+        const lang = document.getElementById('userLang').value;
+        const petTalk = document.getElementById('petTalk');
+        if(lang === 'en') {
+            petTalk.innerText = "Hello! I'm here to help with your medication schedule.";
+        } else {
+            petTalk.innerText = "สวัสดีครับ! ให้ผมช่วยดูแลเรื่องทานยานะครับ";
+        }
+    }
+
     function requestNotificationPermission() {
         unlockAudio();
         if ('Notification' in window) {
@@ -450,7 +468,6 @@
         document.getElementById('alarmPet').innerText = pet;
     }
 
-    // บันทึกทุกกรณี โดยไม่บล็อกหากใส่ข้อมูลไม่ครบ
     function saveMedicine() {
         unlockAudio();
         const name = document.getElementById('medName').value.trim() || 'รายการยาไม่มีชื่อ';
@@ -632,7 +649,6 @@
         document.getElementById('alarmDetails').innerText = `💊 ยา: ${med.name} (${med.dose})\n📌 รูปแบบ: ${med.category}\n⏰ เวลา: ${med.time} น. [${med.meal}]`;
         document.getElementById('alarmModal').style.display = "flex";
 
-        // ยิงแจ้งเตือนเข้าระบบปฏิบัติการ (เสียงแจ้งเตือนขึ้นอยู่กับระดับเสียงการตั้งค่า Notification ของมือถือ/เครื่องคอม)
         if ('Notification' in window && Notification.permission === 'granted') {
             new Notification(`⏰ Dee - Dose ได้เวลาทานยา: ${med.name}`, {
                 body: `เวลา: ${med.time} น. (${med.meal})\nขนาดยา: ${med.dose}`,
