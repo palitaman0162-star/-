@@ -3,701 +3,98 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dee - Dose - ระบบแจ้งเตือนและบันทึกการทานยา</title>
-    <style>
-        :root {
-            --primary: #2563eb;
-            --bg: #f1f5f9;
-            --card-bg: #ffffff;
-            --text: #1e293b;
-            --border: #e2e8f0;
-            --alert-bg: #ef4444;
-            --alert-text: #ffffff;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-
-        body {
-            background-color: var(--bg);
-            color: var(--text);
-            padding: 20px;
-            display: flex;
-            justify-content: center;
-        }
-
-        .container {
-            width: 100%;
-            max-width: 1100px;
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-        }
-
-        .top-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 5px 0;
-        }
-
-        .brand {
-            font-size: 1.5rem;
-            font-weight: bold;
-            color: #1e293b;
-        }
-
-        .btn-orange-notify {
-            background-color: #f97316;
-            color: white;
-            border: none;
-            padding: 10px 18px;
-            border-radius: 8px;
-            font-weight: bold;
-            cursor: pointer;
-            font-size: 0.95rem;
-            box-shadow: 0 2px 4px rgba(249, 115, 22, 0.3);
-        }
-
-        .btn-orange-notify:hover {
-            background-color: #ea580c;
-        }
-
-        .alert-banner {
-            background-color: var(--alert-bg);
-            color: var(--alert-text);
-            border-radius: 12px;
-            padding: 14px;
-            text-align: center;
-            box-shadow: 0 4px 6px rgba(239, 68, 68, 0.2);
-            font-size: 0.95rem;
-            line-height: 1.5;
-        }
-
-        .main-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-        }
-
-        .card {
-            background: var(--card-bg);
-            padding: 20px;
-            border-radius: 14px;
-            border: 1px solid var(--border);
-            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
-            margin-bottom: 20px;
-        }
-
-        .card h3 {
-            font-size: 1.1rem;
-            color: #0f172a;
-            margin-bottom: 15px;
-        }
-
-        .form-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin-bottom: 15px;
-        }
-
-        label {
-            font-size: 0.85rem;
-            font-weight: 600;
-            color: #475569;
-            margin-bottom: 5px;
-            display: block;
-        }
-
-        input, select {
-            width: 100%;
-            padding: 9px 12px;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            font-size: 0.9rem;
-            outline: none;
-            background: #f8fafc;
-        }
-
-        .companion-card {
-            background: #f0f9ff;
-            border: 1px dashed #bae6fd;
-            border-radius: 12px;
-            padding: 15px;
-            text-align: center;
-            margin-top: 10px;
-        }
-
-        .speech-bubble {
-            background: #e0f2fe;
-            color: #0369a1;
-            padding: 8px 12px;
-            border-radius: 12px;
-            font-size: 0.85rem;
-            display: inline-block;
-            margin-bottom: 10px;
-        }
-
-        .pet-avatar {
-            font-size: 3.5rem;
-            margin: 5px 0 10px 0;
-        }
-
-        .cal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 15px;
-        }
-
-        .cal-nav-btn {
-            background: #e2e8f0;
-            border: none;
-            width: 30px;
-            height: 30px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: bold;
-        }
-
-        .cal-grid {
-            display: grid;
-            grid-template-columns: repeat(7, 1fr);
-            gap: 6px;
-            text-align: center;
-        }
-
-        .cal-day-name {
-            font-weight: 600;
-            font-size: 0.8rem;
-            color: #64748b;
-            padding: 4px 0;
-        }
-
-        .cal-date {
-            padding: 8px 4px;
-            background: #f8fafc;
-            border-radius: 8px;
-            font-size: 0.85rem;
-            cursor: pointer;
-            min-height: 48px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            align-items: center;
-            border: 1px solid transparent;
-        }
-
-        .cal-date.today {
-            background: #dbeafe;
-            border-color: #2563eb;
-            font-weight: bold;
-            color: #1d4ed8;
-        }
-
-        .med-item {
-            border: 1px solid var(--border);
-            border-left: 4px solid var(--primary);
-            padding: 12px;
-            border-radius: 8px;
-            margin-bottom: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .btn-submit {
-            background: var(--primary);
-            color: white;
-            border: none;
-            padding: 10px;
-            border-radius: 8px;
-            font-weight: bold;
-            cursor: pointer;
-            width: 100%;
-            margin-top: 10px;
-        }
-
-        .modal {
-            display: none;
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.5);
-            justify-content: center;
-            align-items: center;
-            z-index: 100;
-        }
-
-        .modal-content {
-            background: white;
-            padding: 25px;
-            border-radius: 14px;
-            width: 90%;
-            max-width: 400px;
-            text-align: center;
-        }
-
-        @media (max-width: 850px) {
-            .main-grid { grid-template-columns: 1fr; }
-        }
-    </style>
+    <title>MedCare Companion - ผู้ช่วยทานยาอัจฉริยะ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>body { font-family: 'Sarabun', sans-serif; }</style>
 </head>
-<body>
+<body class="bg-slate-50 min-h-screen pb-10" x-data="medApp()">
 
-<div class="container">
-    
-    <div class="top-header">
-        <div class="brand">🏥 Dee - Dose</div>
-        <div>
-            <button class="btn-orange-notify" onclick="requestNotificationPermission()">🔔 เปิดการแจ้งเตือน</button>
+    <!-- Header & Warnings -->
+    <div class="bg-white shadow-sm p-4 sticky top-0 z-50">
+        <!-- แถบสีแดงคำเตือน -->
+        <div class="bg-red-100 border-l-4 border-red-500 p-3 mb-3 text-red-700 text-sm font-semibold">
+            ⚠️ คำเตือน : กรณีถ้าปัดแอพทิ้ง การแจ้งเตือนที่ตั้งไว้ในเว็บอาจจะไม่แจ้งเตือน !!!
         </div>
-    </div>
-
-    <div class="alert-banner">
-        <div style="font-weight: bold;">⚠️ คำเตือน : กรณีถ้าปิดแอพทั้งการแจ้งเตือนที่ตั้งไว้ในเว็บจะไม่แจ้งเตือน !!!</div>
-        <div style="margin-top: 4px; opacity: 0.95;">📌 หมายเหตุ : กดเปิดการแจ้งเตือนปุ่มสีส้มตรงหน้าเว็บด้วย 🔔🔔</div>
-    </div>
-
-    <div class="main-grid">
         
-        <div>
-            <div class="card">
-                <h3>ข้อมูลผู้ใช้ & คู่หูดูแลสุขภาพ</h3>
-                
-                <div style="margin-bottom: 15px;">
-                    <label>ภาษา / Language</label>
-                    <select id="userLang" onchange="changeLanguage()">
-                        <option value="th" selected>🇹🇭 ภาษาไทย (Thai)</option>
-                        <option value="en">🇬🇧 English</option>
-                    </select>
-                </div>
+        <!-- ปุ่มเปิดการแจ้งเตือน -->
+        <button onclick="requestNotification()" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 rounded-xl shadow-lg transition flex items-center justify-center gap-2">
+            📳 กดเปิดการแจ้งเตือนที่นี่
+        </button>
+    </div>
 
-                <div class="form-row">
-                    <div>
-                        <label>เพศ</label>
-                        <select id="userGender">
-                            <option value="male" selected>ชาย (Male)</option>
-                            <option value="female">หญิง (Female)</option>
-                            <option value="other">อื่นๆ (Other)</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label>ช่วงวัย</label>
-                        <select id="userAge">
-                            <option value="child">เด็ก (Child)</option>
-                            <option value="adult" selected>ผู้ใหญ่ (Adult)</option>
-                            <option value="elderly">ผู้สูงอายุ (Elderly)</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="companion-card">
-                    <div class="speech-bubble" id="petTalk">สวัสดีครับ! ให้ผมช่วยดูแลเรื่องทานยานะครับ</div>
-                    <div class="pet-avatar" id="petDisplay">🐱</div>
-                    <select id="petSelect" onchange="updatePet()">
-                        <option value="🐱">🐱 น้องแมว (Cat)</option>
-                        <option value="🐶">🐶 น้องหมา (Dog)</option>
-                        <option value="🐰">🐰 น้องต่าย (Rabbit)</option>
-                        <option value="🦊">🦊 น้องจิ้งจอก (Fox)</option>
-                    </select>
-                </div>
-            </div>
-
-            <div class="card">
-                <h3 id="formTitle">เพิ่มรายการยาใหม่</h3>
-                <input type="hidden" id="editId">
-                
-                <div style="display: flex; flex-direction: column; gap: 10px;">
-                    <div>
-                        <label>ชื่อยา</label>
-                        <input type="text" id="medName" placeholder="เช่น ยาความดัน, ยาขยายหลอดลม">
-                    </div>
-                    
-                    <div class="form-row">
-                        <div>
-                            <label>ขนาดยา (Dose)</label>
-                            <input type="text" id="medDose" placeholder="เช่น 500mg, 10ml">
-                        </div>
-                        <div>
-                            <label>จำนวนทานต่อครั้ง</label>
-                            <input type="number" id="medAmount" value="1">
-                        </div>
-                    </div>
-
-                    <div>
-                        <label>รูปแบบ / ลักษณะยา</label>
-                        <select id="medCategory">
-                            <option value="⚪ ยาเม็ด (Tablet)">⚪ ยาเม็ด (Tablet)</option>
-                            <option value="💊 แคปซูล (Capsule)">💊 แคปซูล (Capsule)</option>
-                            <option value="🥤 ยาน้ำ / ผงละลายน้ำ">🥤 ยาน้ำ / ผงละลายน้ำ</option>
-                            <option value="💨 ยาพ่น (Inhaler/Spray)">💨 ยาพ่น (Inhaler/Spray)</option>
-                            <option value="💉 ยาฉีด (Injection)">💉 ยาฉีด (Injection)</option>
-                            <option value="💧 ยาหยอด (ตา/หู/จมูก)">💧 ยาหยอด (ตา/หู/จมูก)</option>
-                            <option value="🧴 ยาทา / ใช้ภายนอก">🧴 ยาทา / ใช้ภายนอก</option>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label>ช่วงเวลาทานยา / คำแนะนำ</label>
-                        <select id="medMeal">
-                            <option value="หลังอาหาร (After Meals)">หลังอาหาร (After Meals)</option>
-                            <option value="ก่อนอาหาร (Before Meals)">ก่อนอาหาร (Before Meals)</option>
-                            <option value="พร้อมอาหาร (With Meals)">พร้อมอาหาร (With Meals)</option>
-                            <option value="ก่อนนอน (Before Bed)">ก่อนนอน (Before Bed)</option>
-                            <option value="เมื่อมีอาการ (As Needed)">เมื่อมีอาการ (As Needed)</option>
-                        </select>
-                    </div>
-
-                    <div class="form-row">
-                        <div>
-                            <label>วันเริ่มต้น</label>
-                            <input type="date" id="startDate">
-                        </div>
-                        <div>
-                            <label>วันสิ้นสุด</label>
-                            <input type="date" id="endDate">
-                        </div>
-                    </div>
-
-                    <div>
-                        <label>เวลาแจ้งเตือน</label>
-                        <input type="time" id="medTime">
-                    </div>
-
-                    <button class="btn-submit" onclick="saveMedicine()">บันทึกข้อมูลยา Dee - Dose</button>
-                </div>
+    <div class="max-w-md mx-auto p-4">
+        <!-- คู่หูสัตว์เลี้ยง -->
+        <div class="flex items-center gap-4 bg-white p-4 rounded-2xl shadow-md mb-6">
+            <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center text-3xl">🐶</div>
+            <div>
+                <h2 class="text-lg font-bold">สวัสดีครับ ผมชื่อ "เจ้าตูบผู้ช่วย"!</h2>
+                <p class="text-sm text-gray-500">วันนี้อย่าลืมทานยานะครับ!</p>
             </div>
         </div>
 
-        <div>
-            <div class="card">
-                <div class="cal-header">
-                    <button class="cal-nav-btn" onclick="changeMonth(-1)">❮</button>
-                    <h3 id="calMonthYear" style="margin:0;">สิงหาคม 2569</h3>
-                    <button class="cal-nav-btn" onclick="changeMonth(1)">❯</button>
-                </div>
-                <div class="cal-grid" id="calDaysName">
-                    <div class="cal-day-name">อา</div>
-                    <div class="cal-day-name">จ</div>
-                    <div class="cal-day-name">อ</div>
-                    <div class="cal-day-name">พ</div>
-                    <div class="cal-day-name">พฤ</div>
-                    <div class="cal-day-name">ศ</div>
-                    <div class="cal-day-name">ส</div>
-                </div>
-                <div class="cal-grid" id="calGrid" style="margin-top: 8px;"></div>
+        <!-- ฟอร์มเพิ่มยา -->
+        <div class="bg-white p-6 rounded-2xl shadow-md">
+            <h3 class="text-xl font-bold mb-4">เพิ่มรายการยา</h3>
+            <input type="text" x-model="newMed.name" placeholder="ชื่อยา" class="w-full p-3 border rounded-lg mb-3">
+            <select x-model="newMed.type" class="w-full p-3 border rounded-lg mb-3">
+                <option>เม็ด (Tablet)</option>
+                <option>แคปซูล (Capsule)</option>
+                <option>ผงละลายน้ำ (Powder)</option>
+                <option>ยาน้ำ (Liquid)</option>
+                <option>ยาฉีด (Injection)</option>
+            </select>
+            <div class="flex gap-2 mb-3">
+                <input type="number" x-model="newMed.dose" placeholder="จำนวน" class="w-1/2 p-3 border rounded-lg">
+                <select x-model="newMed.meal" class="w-1/2 p-3 border rounded-lg">
+                    <option>ก่อนอาหาร</option>
+                    <option>หลังอาหาร</option>
+                </select>
             </div>
-
-            <div class="card">
-                <h3>รายการยาที่ต้องรับประทาน</h3>
-                <div id="medicineList"></div>
-            </div>
+            <input type="time" x-model="newMed.time" class="w-full p-3 border rounded-lg mb-4">
+            
+            <button @click="addMed()" class="w-full bg-blue-600 text-white py-3 rounded-xl font-bold">บันทึกยา</button>
         </div>
 
+        <!-- รายการยา -->
+        <h3 class="text-xl font-bold mt-8 mb-4">ตารางทานยาของคุณ</h3>
+        <template x-for="med in meds" :key="med.id">
+            <div class="bg-white p-4 rounded-xl shadow mb-3 flex justify-between items-center">
+                <div>
+                    <p class="font-bold text-lg" x-text="med.name"></p>
+                    <p class="text-sm text-gray-600" x-text="`${med.dose} เม็ด | ${med.meal} | ${med.time}`"></p>
+                </div>
+                <button @click="removeMed(med.id)" class="text-red-500">ลบ</button>
+            </div>
+        </template>
     </div>
 
-</div>
-
-<div class="modal" id="alarmModal">
-    <div class="modal-content">
-        <div style="font-size: 3.5rem;" id="alarmPet">🐱</div>
-        <h2 style="color: #ef4444; margin: 10px 0; font-size: 1.3rem;">ได้เวลาทานยาแล้วนะ!</h2>
-        <p id="alarmDetails" style="white-space: pre-line; margin-bottom: 20px; font-size: 0.9rem; color: #475569;"></p>
-        <button onclick="stopAlarm()" class="btn-submit" style="background: #22c55e;">รับทราบ / ทานยาเรียบร้อยแล้ว</button>
-    </div>
-</div>
-
-<div class="modal" id="logModal">
-    <div class="modal-content">
-        <h3 id="logDateTitle">บันทึกการทานยา</h3>
-        <div id="logContent" style="margin: 15px 0; text-align: left;"></div>
-        <button onclick="closeLogModal()" class="btn-submit" style="background: #64748b;">ปิดหน้าต่าง</button>
-    </div>
-</div>
-
-<script>
-    let medicines = JSON.parse(localStorage.getItem('deedose_items')) || [];
-    let logs = JSON.parse(localStorage.getItem('deedose_logs')) || {};
-    let alarmInterval = null;
-    let audioCtx = null;
-    let activeAlarmMed = null;
-    let calDate = new Date();
-
-    function unlockAudio() {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-    }
-    window.addEventListener('click', unlockAudio, { once: true });
-
-    function changeLanguage() {
-        const lang = document.getElementById('userLang').value;
-        const petTalk = document.getElementById('petTalk');
-        if(lang === 'en') {
-            petTalk.innerText = "Hello! I'm here to help with your medication schedule.";
-        } else {
-            petTalk.innerText = "สวัสดีครับ! ให้ผมช่วยดูแลเรื่องทานยานะครับ";
-        }
-    }
-
-    function requestNotificationPermission() {
-        unlockAudio();
-        if ('Notification' in window) {
-            Notification.requestPermission().then(permission => {
-                if (permission === 'granted') {
-                    alert('เปิดการแจ้งเตือน Dee - Dose เรียบร้อยแล้ว!');
-                    new Notification("🏥 Dee - Dose พร้อมใช้งาน", {
-                        body: "ระบบเปิดการแจ้งเตือนเรียบร้อยแล้วครับ"
-                    });
-                } else {
-                    alert('โปรดเปิดอนุญาตการแจ้งเตือนในการตั้งค่าเบราว์เซอร์/อุปกรณ์ของคุณ');
+    <script>
+        function medApp() {
+            return {
+                newMed: { name: '', type: 'เม็ด', dose: '', meal: 'หลังอาหาร', time: '' },
+                meds: JSON.parse(localStorage.getItem('myMeds') || '[]'),
+                addMed() {
+                    if(!this.newMed.name) return;
+                    this.meds.push({ ...this.newMed, id: Date.now() });
+                    localStorage.setItem('myMeds', JSON.stringify(this.meds));
+                    this.newMed = { name: '', type: 'เม็ด', dose: '', meal: 'หลังอาหาร', time: '' };
+                },
+                removeMed(id) {
+                    this.meds = this.meds.filter(m => m.id !== id);
+                    localStorage.setItem('myMeds', JSON.stringify(this.meds));
                 }
-            });
-        } else {
-            alert('อุปกรณ์หรือเบราว์เซอร์นี้ไม่รองรับ Notification');
-        }
-    }
-
-    function updatePet() {
-        const pet = document.getElementById('petSelect').value;
-        document.getElementById('petDisplay').innerText = pet;
-        document.getElementById('alarmPet').innerText = pet;
-    }
-
-    function saveMedicine() {
-        unlockAudio();
-        const name = document.getElementById('medName').value.trim() || 'รายการยาไม่มีชื่อ';
-        const dose = document.getElementById('medDose').value.trim() || '-';
-        const amount = document.getElementById('medAmount').value || '1';
-        const category = document.getElementById('medCategory').value;
-        const meal = document.getElementById('medMeal').value;
-        const start = document.getElementById('startDate').value || new Date().toISOString().split('T')[0];
-        const end = document.getElementById('endDate').value || '2099-12-31';
-        const time = document.getElementById('medTime').value || '00:00';
-        const editId = document.getElementById('editId').value;
-
-        const medObj = { id: editId ? Number(editId) : Date.now(), name, dose, amount, category, meal, start, end, time };
-
-        if(editId) {
-            medicines = medicines.map(m => m.id == editId ? medObj : m);
-        } else {
-            medicines.push(medObj);
-        }
-
-        localStorage.setItem('deedose_items', JSON.stringify(medicines));
-        resetForm();
-        renderList();
-        renderCalendar();
-        alert('บันทึกข้อมูลเรียบร้อยแล้ว');
-    }
-
-    function resetForm() {
-        document.getElementById('editId').value = "";
-        document.getElementById('medName').value = "";
-        document.getElementById('medDose').value = "";
-        document.getElementById('medAmount').value = "1";
-        document.getElementById('startDate').value = "";
-        document.getElementById('endDate').value = "";
-        document.getElementById('medTime').value = "";
-        document.getElementById('formTitle').innerText = "เพิ่มรายการยาใหม่";
-    }
-
-    function renderList() {
-        const container = document.getElementById('medicineList');
-        container.innerHTML = "";
-
-        if(medicines.length === 0) {
-            container.innerHTML = `<p style="text-align:center; color:#94a3b8; padding: 15px 0; font-size:0.9rem;">ไม่มีรายการยาในระบบ</p>`;
-            return;
-        }
-
-        medicines.forEach(m => {
-            container.innerHTML += `
-                <div class="med-item">
-                    <div>
-                        <strong style="color:#1e293b;">${m.name}</strong> <small style="color:#64748b;">(${m.dose})</small>
-                        <p style="font-size:0.8rem; color:#475569; margin-top:2px;">${m.category} | ครั้งละ ${m.amount}</p>
-                        <p style="font-size:0.8rem; color:#2563eb; margin-top:2px;">⏰ ${m.time} น. (${m.meal})</p>
-                    </div>
-                    <div>
-                        <button style="border:none; background:#ef4444; color:white; padding:5px 8px; border-radius:6px; cursor:pointer;" onclick="deleteMed(${m.id})">ลบ</button>
-                    </div>
-                </div>
-            `;
-        });
-    }
-
-    function deleteMed(id) {
-        if(confirm("ยืนยันการลบรายการนี้?")) {
-            medicines = medicines.filter(m => m.id !== id);
-            localStorage.setItem('deedose_items', JSON.stringify(medicines));
-            renderList();
-            renderCalendar();
-        }
-    }
-
-    function renderCalendar() {
-        const year = calDate.getFullYear();
-        const month = calDate.getMonth();
-        
-        const monthNames = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
-        document.getElementById('calMonthYear').innerText = `${monthNames[month]} ${year + 543}`;
-
-        const firstDay = new Date(year, month, 1).getDay();
-        const daysInMonth = new Date(year, month + 1, 0).getDate();
-
-        const grid = document.getElementById('calGrid');
-        grid.innerHTML = "";
-
-        for(let i = 0; i < firstDay; i++) {
-            grid.innerHTML += `<div></div>`;
-        }
-
-        const today = new Date();
-        const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-
-        for(let d = 1; d <= daysInMonth; d++) {
-            const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-            const isToday = dateStr === todayStr ? 'today' : '';
-            
-            const hasMeds = medicines.some(m => dateStr >= m.start && dateStr <= m.end);
-            const hasLogs = logs[dateStr] && Object.keys(logs[dateStr]).length > 0;
-
-            grid.innerHTML += `
-                <div class="cal-date ${isToday}" onclick="openLogModal('${dateStr}')">
-                    <span>${d}</span>
-                    <span style="font-size:0.75rem;">${hasLogs ? '🟢' : (hasMeds ? '💊' : '')}</span>
-                </div>
-            `;
-        }
-    }
-
-    function changeMonth(offset) {
-        calDate.setMonth(calDate.getMonth() + offset);
-        renderCalendar();
-    }
-
-    function openLogModal(dateStr) {
-        document.getElementById('logDateTitle').innerText = `📅 บันทึกวันที่ ${dateStr}`;
-        const content = document.getElementById('logContent');
-        content.innerHTML = "";
-
-        const scheduledMeds = medicines.filter(m => dateStr >= m.start && dateStr <= m.end);
-
-        if(scheduledMeds.length === 0) {
-            content.innerHTML = `<p style="color:#64748b; text-align:center;">ไม่มีรายการยาที่ต้องทานในวันนี้</p>`;
-        } else {
-            scheduledMeds.forEach(m => {
-                const isTaken = logs[dateStr] && logs[dateStr][m.id];
-                content.innerHTML += `
-                    <div style="margin-bottom:8px; padding:8px; border:1px solid #e2e8f0; border-radius:6px; display:flex; justify-content:space-between; align-items:center;">
-                        <div>
-                            <strong>${m.name}</strong><br>
-                            <small>${m.time} น. (${m.meal})</small>
-                        </div>
-                        <input type="checkbox" ${isTaken ? 'checked' : ''} onchange="toggleMedLog('${dateStr}', ${m.id}, this.checked)" style="width:18px; height:18px;">
-                    </div>
-                `;
-            });
-        }
-
-        document.getElementById('logModal').style.display = "flex";
-    }
-
-    function toggleMedLog(dateStr, medId, isChecked) {
-        if(!logs[dateStr]) logs[dateStr] = {};
-        if(isChecked) {
-            logs[dateStr][medId] = true;
-        } else {
-            delete logs[dateStr][medId];
-        }
-        localStorage.setItem('deedose_logs', JSON.stringify(logs));
-        renderCalendar();
-    }
-
-    function closeLogModal() {
-        document.getElementById('logModal').style.display = "none";
-    }
-
-    function playBeepSound() {
-        try {
-            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            if (audioCtx.state === 'suspended') audioCtx.resume();
-            
-            const osc = audioCtx.state === 'running' ? audioCtx.createOscillator() : null;
-            if (osc) {
-                const gain = audioCtx.createGain();
-                osc.type = "sine";
-                osc.frequency.setValueAtTime(880, audioCtx.currentTime);
-                gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-                osc.start();
-                osc.stop(audioCtx.currentTime + 0.3);
             }
-
-            if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
-        } catch(e) { console.log(e); }
-    }
-
-    function triggerAlarm(med) {
-        activeAlarmMed = med;
-        document.getElementById('alarmDetails').innerText = `💊 ยา: ${med.name} (${med.dose})\n📌 รูปแบบ: ${med.category}\n⏰ เวลา: ${med.time} น. [${med.meal}]`;
-        document.getElementById('alarmModal').style.display = "flex";
-
-        if ('Notification' in window && Notification.permission === 'granted') {
-            new Notification(`⏰ Dee - Dose ได้เวลาทานยา: ${med.name}`, {
-                body: `เวลา: ${med.time} น. (${med.meal})\nขนาดยา: ${med.dose}`,
-                requireInteraction: true
-            });
         }
 
-        if(!alarmInterval) {
-            playBeepSound();
-            alarmInterval = setInterval(() => { playBeepSound(); }, 800);
+        function requestNotification() {
+            if ("Notification" in window) {
+                Notification.requestPermission().then(permission => {
+                    if (permission === "granted") alert("เปิดแจ้งเตือนเรียบร้อยครับ!");
+                });
+            }
         }
-    }
-
-    function stopAlarm() {
-        document.getElementById('alarmModal').style.display = "none";
-        if(alarmInterval) {
-            clearInterval(alarmInterval);
-            alarmInterval = null;
-        }
-
-        if(activeAlarmMed) {
-            const todayStr = new Date().toISOString().split('T')[0];
-            toggleMedLog(todayStr, activeAlarmMed.id, true);
-            activeAlarmMed = null;
-        }
-    }
-
-    setInterval(() => {
-        const now = new Date();
-        const year = now.getFullYear();
-        const month = String(now.getMonth() + 1).padStart(2, '0');
-        const day = String(now.getDate()).padStart(2, '0');
-        const todayStr = `${year}-${month}-${day}`;
-        
-        const hours = String(now.getHours()).padStart(2, '0');
-        const mins = String(now.getMinutes()).padStart(2, '0');
-        const timeStr = `${hours}:${mins}`;
-
-        if(now.getSeconds() === 0) {
-            medicines.forEach(m => {
-                if(todayStr >= m.start && todayStr <= m.end && m.time === timeStr) {
-                    triggerAlarm(m);
-                }
-            });
-        }
-    }, 1000);
-
-    renderList();
-    renderCalendar();
-</script>
+    </script>
 </body>
 </html>
