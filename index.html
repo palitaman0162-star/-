@@ -41,14 +41,14 @@
             line-height: 1.4;
         }
 
-        /* ปุ่มเปิดเสียงสีส้ม พร้อมสเตตัสการเปิด */
+        /* ปุ่มเปิดเสียงแบบเอฟเฟกต์การสั่นเตือน */
         .btn-sound-enable {
             background-color: var(--warning);
             color: white;
             border: none;
             width: 100%;
             padding: 18px;
-            font-size: 1.2rem;
+            font-size: 1.15rem;
             font-weight: bold;
             border-radius: 12px;
             cursor: pointer;
@@ -62,6 +62,7 @@
             animation: bounce 1.5s infinite;
         }
 
+        /* สถานะเมื่อกดเปิดเสียงสำเร็จ */
         .btn-sound-enable.active {
             background-color: var(--success) !important;
             box-shadow: 0 4px 15px rgba(22, 163, 74, 0.4) !important;
@@ -73,7 +74,7 @@
             50% { transform: translateY(-4px); }
         }
 
-        /* กล่องแสดงการปลุกเมื่อถึงเวลา */
+        /* กล่องแจ้งเตือนขณะถึงเวลาปลุก */
         .alarm-active-box {
             display: none;
             background-color: #fef2f2;
@@ -188,7 +189,7 @@
     <p style="margin-top: 0; color: #64748b;" id="txt-subtitle">ระบบแจ้งเตือนการรับประทานยาอัจฉริยะ</p>
 
     <div id="browserNotice" class="browser-notice">
-        💡 <b>คำแนะนำ:</b> หากเปิดผ่าน LINE / Facebook / TikTok แนะนำให้กดเมนู (...) แล้วเลือก <b>"เปิดใน Chrome/Safari"</b> เพื่อให้เบราว์เซอร์ส่งสัญญาณเตือนได้เต็มประสิทธิภาพ
+        💡 <b>คำแนะนำ:</b> หากเปิดใน LINE / Facebook / TikTok แนะนำให้กดเมนู (...) แล้วเลือก <b>"เปิดใน Chrome/Safari"</b> เพื่อให้ระบบแจ้งเตือนทำงานได้ 100%
     </div>
 
     <div class="alert-banner" id="txt-alert">
@@ -196,7 +197,7 @@
     </div>
 
     <button class="btn-sound-enable" id="btnSound" onclick="enableAudioAndNotification()">
-        📱📱 กดเปิดเสียงการแจ้งเตือนตรงนี้ (จำเป็นต้องกดก่อน) 📱📱
+        📱📱 กดเปิดเสียงการแจ้งเตือนตรงนี้ (จำเป็นต้องกดก่อนใช้งาน) 📱📱
     </button>
 
     <div id="alarmActiveBox" class="alarm-active-box">
@@ -238,7 +239,7 @@
             </select>
         </div>
         <div class="companion-box" id="petDisplay">🐶</div>
-        <p style="text-align:center; color:#64748b; font-weight: 500;" id="petMessage">"โฮ่ง! Dee - Dose พร้อมช่วยเตือนให้ทานยาตรงเวลาครับ!"</p>
+        <p style="text-align:center; color:#64748b; font-weight: 500;" id="petMessage">"โฮ่ง! Dee - Dose พร้อมเตือนให้ทานยาตรงเวลาครับ!"</p>
     </div>
 
     <div class="card">
@@ -330,35 +331,38 @@
         document.getElementById('visitorStats').innerText = `👁️ สถิติผู้ใช้งาน Dee - Dose: เข้าชมแล้ว ${visits} ครั้ง`;
     }
 
+    // กดเปิดสิทธิ์ใช้งานระบบเสียงและความดัง
     function enableAudioAndNotification() {
         try {
             const AudioContext = window.AudioContext || window.webkitAudioContext;
             audioCtx = new AudioContext();
 
-            // เล่นเสียงทดสอบระบบทันทีเมื่อปลดล็อก
+            // เล่นเสียง Beep ทดสอบทันที
             const osc = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
             osc.type = 'square';
-            osc.frequency.setValueAtTime(950, audioCtx.currentTime);
-            gain.gain.setValueAtTime(0.8, audioCtx.currentTime);
+            osc.frequency.setValueAtTime(1000, audioCtx.currentTime);
+            gain.gain.setValueAtTime(1.0, audioCtx.currentTime);
             osc.connect(gain);
             gain.connect(audioCtx.destination);
             osc.start();
-            osc.stop(audioCtx.currentTime + 0.3);
+            osc.stop(audioCtx.currentTime + 0.25);
 
+            // เปลี่ยนปุ่มเป็นสีเขียว
             const btn = document.getElementById('btnSound');
             btn.classList.add('active');
-            btn.innerHTML = '✅ เปิดระบบเสียงเตือนเรียบร้อยแล้ว!';
+            btn.innerHTML = '✅ ระบบเสียงพร้อมใช้งานแล้ว! (กดซ้ำเพื่อทดสอบเสียงปลุก)';
 
+            // ขออนุญาตแจ้งเตือนบนหน้าจอมือถือ
             if ("Notification" in window) {
                 Notification.requestPermission();
             }
         } catch(e) {
-            alert('⚠️ เบราว์เซอร์นี้จำกัดสิทธิ์เสียง กรุณาเปิดผ่าน Chrome หรือ Safari โดยตรง');
+            alert('⚠️ กรุณาเปิดผ่าน Chrome หรือ Safari เพื่อการใช้งานระบบเสียงปลุกที่สมบูรณ์');
         }
     }
 
-    // เสียงไซเรนปลุกความถี่สูงแบบสลับโทน
+    // เสียงไซเรนปลุกระดับสูงสุดความถี่สูงรัวๆ Continuous Alarm
     function startContinuousAlarm(medInfo) {
         if (alarmInterval) return;
 
@@ -381,7 +385,7 @@
             const gain = audioCtx.createGain();
 
             osc.type = 'square';
-            const freq = toggleFreq ? 1400 : 850;
+            const freq = toggleFreq ? 1450 : 800;
             toggleFreq = !toggleFreq;
 
             osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
@@ -391,8 +395,8 @@
             gain.connect(audioCtx.destination);
 
             osc.start();
-            osc.stop(audioCtx.currentTime + 0.22);
-        }, 250);
+            osc.stop(audioCtx.currentTime + 0.2);
+        }, 220);
     }
 
     function stopContinuousAlarm() {
@@ -452,6 +456,7 @@
         renderMedications();
     }
 
+    // ตรวจจับเวลาจริงทุกๆ 1 วินาที
     setInterval(() => {
         const now = new Date();
         const currentTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
@@ -459,14 +464,22 @@
 
         medications.forEach(med => {
             if (med.time === currentTime && med.date === currentDate && now.getSeconds() === 0) {
+                // เล่นเสียงเมื่ออยู่ในหน้าเว็บ
                 startContinuousAlarm(med);
 
+                // ส่ง Notification ทะลุหน้าจอเมื่อไปเล่นแอปอื่นหรือพักหน้าจอ
                 if ("Notification" in window && Notification.permission === "granted") {
                     const pet = document.getElementById('petSelect').value;
-                    new Notification(`${pet} Dee - Dose: ถึงเวลาทานยาแล้ว!`, {
-                        body: `ยา: ${med.name} (${med.dose} เม็ด) - ${med.meal}`,
-                        icon: 'https://cdn-icons-png.flaticon.com/512/883/883407.png'
+                    const notif = new Notification(`${pet} Dee - Dose: ถึงเวลาทานยาแล้ว!`, {
+                        body: `ยา: ${med.name} (${med.dose} เม็ด) - ${med.meal} (กดตรงนี้เพื่อเปิดเว็บกดปิดเสียง)`,
+                        icon: 'https://cdn-icons-png.flaticon.com/512/883/883407.png',
+                        requireInteraction: true
                     });
+
+                    notif.onclick = function() {
+                        window.focus();
+                        startContinuousAlarm(med);
+                    };
                 }
             }
         });
