@@ -41,7 +41,7 @@
             line-height: 1.4;
         }
 
-        /* ปุ่มเปิดเสียงแจ้งเตือน */
+        /* ปุ่มเปิดเสียงและระบบสั่น */
         .btn-sound-enable {
             background-color: var(--warning);
             color: white;
@@ -73,7 +73,7 @@
             50% { transform: translateY(-4px); }
         }
 
-        /* กล่องแจ้งเตือนสัญญาณปลุก */
+        /* กล่องแจ้งเตือนสัญญาณปลุกและสั่น */
         .alarm-active-box {
             display: none;
             background-color: #fef2f2;
@@ -196,13 +196,13 @@
     </div>
 
     <button class="btn-sound-enable" id="btnSound" onclick="enableAudioAndNotification()">
-        📱📱 กดเปิดเสียงการแจ้งเตือนตรงนี้ (จำเป็นต้องกดก่อนใช้งาน) 📱📱
+        📱📱 กดเปิดเสียงและการสั่นตรงนี้ (จำเป็นต้องกดก่อนใช้งาน) 📱📱
     </button>
 
     <div id="alarmActiveBox" class="alarm-active-box">
         <h1 style="color: var(--danger); margin:0; font-size: 2rem;">🚨 ถึงเวลารับประทานยาแล้ว! 🚨</h1>
         <p id="alarmActiveText" style="font-size: 1.3rem; margin: 15px 0; font-weight: bold; color: #1e293b;"></p>
-        <button class="btn-stop-alarm" onclick="stopContinuousAlarm()">🔔 กดปิดเสียงแจ้งเตือนในเว็บ</button>
+        <button class="btn-stop-alarm" onclick="stopContinuousAlarm()">🔔 กดปิดเสียงและการสั่นในเว็บ</button>
     </div>
 
     <div class="card">
@@ -315,6 +315,7 @@
 <script>
     let audioCtx = null;
     let alarmInterval = null;
+    let vibrateInterval = null;
     let medications = JSON.parse(localStorage.getItem('dee_dose_meds')) || [];
 
     function checkInAppBrowser() {
@@ -330,13 +331,13 @@
         document.getElementById('visitorStats').innerText = `👁️ สถิติผู้ใช้งาน Dee - Dose: เข้าชมแล้ว ${visits} ครั้ง`;
     }
 
-    // เปิดสิทธิ์ระบบเสียง
+    // เปิดสิทธิ์ระบบเสียงและทดสอบการสั่น
     function enableAudioAndNotification() {
         try {
             const AudioContext = window.AudioContext || window.webkitAudioContext;
             audioCtx = new AudioContext();
 
-            // เล่นเสียง Beep ทดสอบทันที
+            // เล่นเสียง Beep ทดสอบ
             const osc = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
             osc.type = 'square';
@@ -347,21 +348,25 @@
             osc.start();
             osc.stop(audioCtx.currentTime + 0.25);
 
+            // ทดสอบสั่น 200ms
+            if ("vibrate" in navigator) {
+                navigator.vibrate(200);
+            }
+
             // เปลี่ยนปุ่มเป็นสีเขียว
             const btn = document.getElementById('btnSound');
             btn.classList.add('active');
-            btn.innerHTML = '✅ ระบบเสียงพร้อมใช้งานแล้ว!';
+            btn.innerHTML = '✅ ระบบเสียงและการสั่นพร้อมใช้งานแล้ว!';
 
-            // ขออนุญาต Notification
             if ("Notification" in window) {
                 Notification.requestPermission();
             }
         } catch(e) {
-            alert('⚠️ กรุณาเปิดผ่าน Chrome หรือ Safari เพื่อการใช้งานระบบเสียงปลุกที่สมบูรณ์');
+            alert('⚠️ กรุณาเปิดผ่าน Chrome เพื่อให้ระบบเสียงและสั่นทำงานได้สมบูรณ์');
         }
     }
 
-    // เสียงไซเรนปลุกความถี่สูงแบบ Continuous Alarm
+    // เริ่มเสียงปลุกพร้อมการสั่นรัวๆ
     function startContinuousAlarm(medInfo) {
         if (alarmInterval) return;
 
@@ -375,6 +380,7 @@
 
         let toggleFreq = false;
 
+        // สั่งเล่นเสียงไซเรนวนซ้ำ
         alarmInterval = setInterval(() => {
             if (audioCtx.state === 'suspended') {
                 audioCtx.resume();
@@ -396,12 +402,26 @@
             osc.start();
             osc.stop(audioCtx.currentTime + 0.2);
         }, 220);
+
+        // สั่งสั่นต่อเนื่องเป็นรูปแบบ (Vibration Pattern) สำหรับ Android
+        if ("vibrate" in navigator) {
+            vibrateInterval = setInterval(() => {
+                navigator.vibrate([500, 250, 500, 250]); // สั่น 500ms หยุด 250ms
+            }, 1500);
+        }
     }
 
     function stopContinuousAlarm() {
         if (alarmInterval) {
             clearInterval(alarmInterval);
             alarmInterval = null;
+        }
+        if (vibrateInterval) {
+            clearInterval(vibrateInterval);
+            vibrateInterval = null;
+        }
+        if ("vibrate" in navigator) {
+            navigator.vibrate(0); // หยุดสั่นทันที
         }
         document.getElementById('alarmActiveBox').style.display = 'none';
     }
@@ -468,8 +488,9 @@
                 if ("Notification" in window && Notification.permission === "granted") {
                     const pet = document.getElementById('petSelect').value;
                     const notif = new Notification(`${pet} Dee - Dose: ถึงเวลาทานยาแล้ว!`, {
-                        body: `ยา: ${med.name} (${med.dose} เม็ด) - ${med.meal} (กดตรงนี้เพื่อเปิดเว็บกดปิดเสียง)`,
+                        body: `ยา: ${med.name} (${med.dose} เม็ด) - ${med.meal} (กดตรงนี้เพื่อเปิดเว็บกดปิดเสียงและสั่น)`,
                         icon: 'https://cdn-icons-png.flaticon.com/512/883/883407.png',
+                        vibrate: [200, 100, 200],
                         requireInteraction: true
                     });
 
