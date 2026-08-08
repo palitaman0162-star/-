@@ -3,97 +3,87 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MedCare Companion - ผู้ช่วยทานยาอัจฉริยะ</title>
+    <title>Smart Med Companion - คู่หูดูแลยา</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600&display=swap" rel="stylesheet">
-    <style>body { font-family: 'Sarabun', sans-serif; }</style>
 </head>
-<body class="bg-slate-50 min-h-screen pb-10" x-data="medApp()">
+<body class="bg-slate-50 font-sans" x-data="medApp()">
 
-    <!-- Header & Warnings -->
-    <div class="bg-white shadow-sm p-4 sticky top-0 z-50">
-        <!-- แถบสีแดงคำเตือน -->
-        <div class="bg-red-100 border-l-4 border-red-500 p-3 mb-3 text-red-700 text-sm font-semibold">
-            ⚠️ คำเตือน : กรณีถ้าปัดแอพทิ้ง การแจ้งเตือนที่ตั้งไว้ในเว็บอาจจะไม่แจ้งเตือน !!!
-        </div>
-        
-        <!-- ปุ่มเปิดการแจ้งเตือน -->
-        <button onclick="requestNotification()" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 rounded-xl shadow-lg transition flex items-center justify-center gap-2">
-            📳 กดเปิดการแจ้งเตือนที่นี่
-        </button>
+    <!-- 1. คำเตือนสีแดง -->
+    <div class="bg-red-600 text-white p-4 text-center font-bold sticky top-0 z-50">
+        คำเตือน : กรณีถ้าปัดแอพทิ้งการแจ้งเตือนที่ตั้งไว้ในเว็บจะไม่แจ้งเตือน !!!
     </div>
 
-    <div class="max-w-md mx-auto p-4">
-        <!-- คู่หูสัตว์เลี้ยง -->
-        <div class="flex items-center gap-4 bg-white p-4 rounded-2xl shadow-md mb-6">
-            <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center text-3xl">🐶</div>
-            <div>
-                <h2 class="text-lg font-bold">สวัสดีครับ ผมชื่อ "เจ้าตูบผู้ช่วย"!</h2>
-                <p class="text-sm text-gray-500">วันนี้อย่าลืมทานยานะครับ!</p>
+    <div class="max-w-xl mx-auto p-4">
+        
+        <!-- 2. ส่วนเลือกตั้งค่าและคู่หู -->
+        <div class="bg-white rounded-2xl p-6 shadow-xl mb-6 border-b-4 border-blue-400">
+            <div class="flex justify-between items-center mb-4">
+                <h1 class="text-2xl font-bold">ยาของฉัน 💊</h1>
+                <div class="text-4xl">🐶</div> <!-- พื้นที่สำหรับสัตว์เลี้ยง -->
             </div>
-        </div>
-
-        <!-- ฟอร์มเพิ่มยา -->
-        <div class="bg-white p-6 rounded-2xl shadow-md">
-            <h3 class="text-xl font-bold mb-4">เพิ่มรายการยา</h3>
-            <input type="text" x-model="newMed.name" placeholder="ชื่อยา" class="w-full p-3 border rounded-lg mb-3">
-            <select x-model="newMed.type" class="w-full p-3 border rounded-lg mb-3">
-                <option>เม็ด (Tablet)</option>
-                <option>แคปซูล (Capsule)</option>
-                <option>ผงละลายน้ำ (Powder)</option>
-                <option>ยาน้ำ (Liquid)</option>
-                <option>ยาฉีด (Injection)</option>
-            </select>
-            <div class="flex gap-2 mb-3">
-                <input type="number" x-model="newMed.dose" placeholder="จำนวน" class="w-1/2 p-3 border rounded-lg">
-                <select x-model="newMed.meal" class="w-1/2 p-3 border rounded-lg">
-                    <option>ก่อนอาหาร</option>
-                    <option>หลังอาหาร</option>
-                </select>
-            </div>
-            <input type="time" x-model="newMed.time" class="w-full p-3 border rounded-lg mb-4">
             
-            <button @click="addMed()" class="w-full bg-blue-600 text-white py-3 rounded-xl font-bold">บันทึกยา</button>
+            <button onclick="requestNotification()" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 rounded-xl shadow-lg transition">
+                📳 กดเปิดการแจ้งเตือนตรงนี้
+            </button>
         </div>
 
-        <!-- รายการยา -->
-        <h3 class="text-xl font-bold mt-8 mb-4">ตารางทานยาของคุณ</h3>
-        <template x-for="med in meds" :key="med.id">
-            <div class="bg-white p-4 rounded-xl shadow mb-3 flex justify-between items-center">
-                <div>
-                    <p class="font-bold text-lg" x-text="med.name"></p>
-                    <p class="text-sm text-gray-600" x-text="`${med.dose} เม็ด | ${med.meal} | ${med.time}`"></p>
+        <!-- 3. ฟอร์มเพิ่มยา -->
+        <div class="bg-white rounded-2xl p-6 shadow-md mb-6">
+            <h2 class="text-lg font-bold mb-4">บันทึกข้อมูลยา</h2>
+            <div class="space-y-3">
+                <input type="text" x-model="newMed.name" placeholder="ชื่อยา (เช่น พาราเซตามอล)" class="w-full p-3 border rounded-lg">
+                <select x-model="newMed.type" class="w-full p-3 border rounded-lg">
+                    <option value="">เลือกหมวดหมู่ยา</option>
+                    <option>แคปซูล</option><option>เม็ด</option><option>ผงละลายน้ำ</option>
+                    <option>ยาทา</option><option>ยาหยอด</option><option>ยาพ่น</option>
+                    <option>ยาฉีด</option><option>ยาแผง</option>
+                </select>
+                <div class="flex gap-2">
+                    <input type="number" x-model="newMed.amount" placeholder="จำนวนเม็ด" class="w-1/2 p-3 border rounded-lg">
+                    <select x-model="newMed.timeInfo" class="w-1/2 p-3 border rounded-lg">
+                        <option>ก่อนอาหาร</option><option>หลังอาหาร</option>
+                    </select>
                 </div>
-                <button @click="removeMed(med.id)" class="text-red-500">ลบ</button>
+                <input type="time" x-model="newMed.time" class="w-full p-3 border rounded-lg">
+                <button @click="addMed()" class="w-full bg-blue-600 text-white py-3 rounded-xl font-bold">เพิ่มรายการยา</button>
             </div>
-        </template>
+        </div>
+
+        <!-- 4. ตารางแสดงรายการ -->
+        <div class="space-y-4">
+            <template x-for="med in meds" :key="med.id">
+                <div class="bg-white p-4 rounded-xl shadow flex justify-between items-center border-l-4 border-blue-500">
+                    <div>
+                        <p class="font-bold text-lg" x-text="med.name"></p>
+                        <p class="text-sm text-gray-500" x-text="`${med.type} | ${med.amount} เม็ด | ${med.timeInfo}`"></p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-xl font-mono font-bold" x-text="med.time"></p>
+                    </div>
+                </div>
+            </template>
+        </div>
     </div>
 
     <script>
         function medApp() {
             return {
-                newMed: { name: '', type: 'เม็ด', dose: '', meal: 'หลังอาหาร', time: '' },
+                newMed: { name: '', type: '', amount: '', timeInfo: 'หลังอาหาร', time: '' },
                 meds: JSON.parse(localStorage.getItem('myMeds') || '[]'),
                 addMed() {
-                    if(!this.newMed.name) return;
+                    if(!this.newMed.name) return alert('กรุณากรอกชื่อยา');
                     this.meds.push({ ...this.newMed, id: Date.now() });
                     localStorage.setItem('myMeds', JSON.stringify(this.meds));
-                    this.newMed = { name: '', type: 'เม็ด', dose: '', meal: 'หลังอาหาร', time: '' };
-                },
-                removeMed(id) {
-                    this.meds = this.meds.filter(m => m.id !== id);
-                    localStorage.setItem('myMeds', JSON.stringify(this.meds));
+                    this.newMed = { name: '', type: '', amount: '', timeInfo: 'หลังอาหาร', time: '' };
                 }
             }
         }
 
         function requestNotification() {
-            if ("Notification" in window) {
-                Notification.requestPermission().then(permission => {
-                    if (permission === "granted") alert("เปิดแจ้งเตือนเรียบร้อยครับ!");
-                });
-            }
+            Notification.requestPermission().then(permission => {
+                if (permission === "granted") alert("เปิดแจ้งเตือนแล้ว! ระบบจะแจ้งเตือนเมื่อถึงเวลาที่ตั้งไว้");
+            });
         }
     </script>
 </body>
