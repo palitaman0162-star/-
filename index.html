@@ -41,7 +41,7 @@
             line-height: 1.4;
         }
 
-        /* ปุ่มเปิดเสียงแบบเอฟเฟกต์การสั่นเตือน */
+        /* ปุ่มเปิดเสียงสีส้ม + สเตตัสเมื่อกดเปิด */
         .btn-sound-enable {
             background-color: var(--warning);
             color: white;
@@ -62,7 +62,6 @@
             animation: bounce 1.5s infinite;
         }
 
-        /* สถานะเมื่อกดเปิดเสียงสำเร็จ */
         .btn-sound-enable.active {
             background-color: var(--success) !important;
             box-shadow: 0 4px 15px rgba(22, 163, 74, 0.4) !important;
@@ -189,7 +188,7 @@
     <p style="margin-top: 0; color: #64748b;" id="txt-subtitle">ระบบแจ้งเตือนการรับประทานยาอัจฉริยะ</p>
 
     <div id="browserNotice" class="browser-notice">
-        💡 <b>คำแนะนำ:</b> หากเปิดใน LINE / Facebook / TikTok แนะนำให้กดเมนู (...) แล้วเลือก <b>"เปิดใน Chrome/Safari"</b> เพื่อให้ระบบแจ้งเตือนทำงานได้ 100%
+        💡 <b>คำแนะนำ:</b> หากเปิดใน LINE / Facebook / TikTok แนะนำให้กดเมนู (...) แล้วเลือก <b>"เปิดใน Chrome/Safari"</b> เพื่อให้ระบบทำงานได้เต็มประสิทธิภาพ
     </div>
 
     <div class="alert-banner" id="txt-alert">
@@ -331,7 +330,7 @@
         document.getElementById('visitorStats').innerText = `👁️ สถิติผู้ใช้งาน Dee - Dose: เข้าชมแล้ว ${visits} ครั้ง`;
     }
 
-    // กดเปิดสิทธิ์ใช้งานระบบเสียงและความดัง
+    // เปิดสิทธิ์ระบบเสียง
     function enableAudioAndNotification() {
         try {
             const AudioContext = window.AudioContext || window.webkitAudioContext;
@@ -351,9 +350,9 @@
             // เปลี่ยนปุ่มเป็นสีเขียว
             const btn = document.getElementById('btnSound');
             btn.classList.add('active');
-            btn.innerHTML = '✅ ระบบเสียงพร้อมใช้งานแล้ว! (กดซ้ำเพื่อทดสอบเสียงปลุก)';
+            btn.innerHTML = '✅ ระบบเสียงพร้อมใช้งานแล้ว!';
 
-            // ขออนุญาตแจ้งเตือนบนหน้าจอมือถือ
+            // ขออนุญาต Notification
             if ("Notification" in window) {
                 Notification.requestPermission();
             }
@@ -456,7 +455,7 @@
         renderMedications();
     }
 
-    // ตรวจจับเวลาจริงทุกๆ 1 วินาที
+    // ตรวจจับเวลาจริงทุก 1 วินาที
     setInterval(() => {
         const now = new Date();
         const currentTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
