@@ -27,7 +27,6 @@
             margin: 0 auto;
         }
 
-        /* แถบคำเตือนสีแดง */
         .alert-banner {
             background-color: var(--danger);
             color: white;
@@ -37,18 +36,17 @@
             text-align: center;
             margin-bottom: 15px;
             box-shadow: 0 4px 10px rgba(220, 38, 38, 0.25);
-            font-size: 1.05rem;
+            font-size: 0.95rem;
             line-height: 1.4;
         }
 
-        /* ปุ่มเปิดเสียงและระบบสั่น */
         .btn-sound-enable {
             background-color: var(--warning);
             color: white;
             border: none;
             width: 100%;
             padding: 18px;
-            font-size: 1.15rem;
+            font-size: 1.1rem;
             font-weight: bold;
             border-radius: 12px;
             cursor: pointer;
@@ -73,7 +71,6 @@
             50% { transform: translateY(-4px); }
         }
 
-        /* กล่องแจ้งเตือนสัญญาณปลุกและสั่น */
         .alarm-active-box {
             display: none;
             background-color: #fef2f2;
@@ -95,7 +92,7 @@
             color: white;
             border: none;
             padding: 16px 40px;
-            font-size: 1.3rem;
+            font-size: 1.2rem;
             font-weight: bold;
             border-radius: 50px;
             cursor: pointer;
@@ -111,7 +108,7 @@
             margin-bottom: 20px;
         }
 
-        h2 { margin-top: 0; color: var(--primary); }
+        h2 { margin-top: 0; color: var(--primary); font-size: 1.25rem; }
 
         .form-group { margin-bottom: 15px; }
         label { display: block; margin-bottom: 5px; font-weight: 500; }
@@ -143,7 +140,7 @@
         }
 
         .companion-box {
-            font-size: 3.8rem;
+            font-size: 3.5rem;
             text-align: center;
             margin: 10px 0;
         }
@@ -179,30 +176,27 @@
     <select id="langSelect" class="lang-select" onchange="changeLanguage()">
         <option value="th">🇹🇭 ไทย</option>
         <option value="en">🇺🇸 English</option>
-        <option value="es">🇪🇸 Español</option>
-        <option value="ja">🇯🇵 日本語</option>
-        <option value="ko">🇰🇷 한국어</option>
     </select>
 
     <h1 style="color: var(--primary); margin-bottom: 5px;">💊 Dee - Dose</h1>
     <p style="margin-top: 0; color: #64748b;" id="txt-subtitle">ระบบแจ้งเตือนการรับประทานยาอัจฉริยะ</p>
 
     <div id="browserNotice" class="browser-notice">
-        💡 <b>คำแนะนำ:</b> หากเปิดใน LINE / Facebook / TikTok แนะนำให้กดเมนู (...) แล้วเลือก <b>"เปิดใน Chrome/Safari"</b> เพื่อให้ระบบทำงานได้เต็มประสิทธิภาพ
+        💡 <b>คำแนะนำ:</b> หากเปิดใน LINE / Facebook แนะนำให้เปิดใน <b>Chrome / Safari</b> เพื่อการแจ้งเตือนตอนปิดจอที่สมบูรณ์
     </div>
 
     <div class="alert-banner" id="txt-alert">
-        🚨 คำเตือน: กรณีถ้าปัดแอพทิ้ง การแจ้งเตือนที่ตั้งไว้ในเว็บจะไม่แจ้งเตือน !!!
+        📲 แนะนำเปิดเปิดบน Chrome และกด "อนุญาตการแจ้งเตือน" เพื่อให้ระบบแจ้งเตือนได้แม้อยู่ในหน้าจอล็อค!
     </div>
 
     <button class="btn-sound-enable" id="btnSound" onclick="enableAudioAndNotification()">
-        📱📱 กดเปิดเสียงและการสั่นตรงนี้ (จำเป็นต้องกดก่อนใช้งาน) 📱📱
+        🔔 กดเปิดสิทธิ์เสียงและการแจ้งเตือน (จำเป็นต้องกดก่อนใช้งาน)
     </button>
 
     <div id="alarmActiveBox" class="alarm-active-box">
-        <h1 style="color: var(--danger); margin:0; font-size: 2rem;">🚨 ถึงเวลารับประทานยาแล้ว! 🚨</h1>
-        <p id="alarmActiveText" style="font-size: 1.3rem; margin: 15px 0; font-weight: bold; color: #1e293b;"></p>
-        <button class="btn-stop-alarm" onclick="stopContinuousAlarm()">🔔 กดปิดเสียงและการสั่นในเว็บ</button>
+        <h1 style="color: var(--danger); margin:0; font-size: 1.8rem;">🚨 ถึงเวลารับประทานยาแล้ว! 🚨</h1>
+        <p id="alarmActiveText" style="font-size: 1.2rem; margin: 15px 0; font-weight: bold; color: #1e293b;"></p>
+        <button class="btn-stop-alarm" onclick="stopContinuousAlarm()">🔕 กดปิดเสียงปลุก</button>
     </div>
 
     <div class="card">
@@ -246,7 +240,7 @@
         <form id="medForm" onsubmit="saveMedication(event)">
             <div class="form-group">
                 <label id="txt-medname">ชื่อยา</label>
-                <input type="text" id="medName" placeholder="เช่น พาราเซตามอล, ยาลดความดัน" required>
+                <input type="text" id="medName" placeholder="เช่น พาราเซตามอล" required>
             </div>
 
             <div class="grid-2">
@@ -260,12 +254,11 @@
                         <option value="ยาหยอด">ยาหยอด</option>
                         <option value="ยาพ่น">ยาพ่น</option>
                         <option value="ยาฉีด">ยาฉีด</option>
-                        <option value="แบบแผง">แบบแผง</option>
                     </select>
                 </div>
                 <div class="form-group">
-                    <label id="txt-dosage">ขนาดยา (ทานกี่เม็ด/กี่หน่วย)</label>
-                    <input type="number" id="medDose" placeholder="เช่น 1, 2" step="0.5" required>
+                    <label id="txt-dosage">ขนาดยา (จำนวน)</label>
+                    <input type="number" id="medDose" placeholder="เช่น 1" step="0.5" required>
                 </div>
             </div>
 
@@ -280,32 +273,23 @@
                     </select>
                 </div>
                 <div class="form-group">
-                    <label id="txt-time">เวลาที่แจ้งเตือน (นาฬิกาปลุก)</label>
+                    <label id="txt-time">เวลาที่แจ้งเตือน</label>
                     <input type="time" id="medTime" required>
                 </div>
             </div>
 
             <div class="form-group">
-                <label id="txt-date">วัน/เดือน/ปี ที่ต้องรับประทาน</label>
+                <label id="txt-date">วันที่ต้องรับประทาน</label>
                 <input type="date" id="medDate" required>
             </div>
 
-            <button type="submit" class="btn-submit" id="btn-save">บันทึกข้อมูลการตั้งเตือน</button>
+            <button type="submit" class="btn-submit" id="btn-save">ตั้งบันทึกการแจ้งเตือน</button>
         </form>
     </div>
 
     <div class="card">
         <h2 id="txt-list">📋 รายการยาที่ตั้งบันทึกไว้</h2>
         <div id="medList"></div>
-    </div>
-
-    <div class="card">
-        <h2 id="txt-guide">💡 คำแนะนำสรรพคุณยาเบื้องต้น</h2>
-        <ul style="line-height: 1.8;">
-            <li><b>พาราเซตามอล (Paracetamol):</b> บรรเทาอาการปวด และลดไข้ (ทานห่างกันอย่างน้อย 4-6 ชั่วโมง)</li>
-            <li><b>ยาแก้อักเสบ / ยาปฏิชีวนะ:</b> ควรทานหลังอาหารทันที และกินให้ครบตามแพทย์สั่ง</li>
-            <li><b>ยาลดกรดในกระเพาะ:</b> ควรทานก่อนอาหารประมาณ 30 นาที</li>
-        </ul>
     </div>
 
     <div style="text-align:center; color:#94a3b8; font-size:0.95rem; margin-top: 15px;" id="visitorStats"></div>
@@ -316,11 +300,24 @@
     let audioCtx = null;
     let alarmInterval = null;
     let vibrateInterval = null;
+    let swRegistration = null;
     let medications = JSON.parse(localStorage.getItem('dee_dose_meds')) || [];
+
+    // 1. ลงทะเบียน Service Worker
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('service-worker.js')
+                .then(reg => {
+                    swRegistration = reg;
+                    console.log('Service Worker Registered Successfully');
+                })
+                .catch(err => console.log('SW Reg Error:', err));
+        });
+    }
 
     function checkInAppBrowser() {
         const ua = navigator.userAgent || navigator.vendor || window.opera;
-        if ((ua.indexOf("Line") > -1) || (ua.indexOf("FBAN") > -1) || (ua.indexOf("FBAV") > -1) || (ua.indexOf("TikTok") > -1)) {
+        if ((ua.indexOf("Line") > -1) || (ua.indexOf("FBAN") > -1) || (ua.indexOf("FBAV") > -1)) {
             document.getElementById('browserNotice').style.display = 'block';
         }
     }
@@ -328,49 +325,43 @@
     function logVisitor() {
         let visits = parseInt(localStorage.getItem('dee_dose_visits') || 0) + 1;
         localStorage.setItem('dee_dose_visits', visits);
-        document.getElementById('visitorStats').innerText = `👁️ สถิติผู้ใช้งาน Dee - Dose: เข้าชมแล้ว ${visits} ครั้ง`;
+        document.getElementById('visitorStats').innerText = `👁️ สถิติผู้ใช้งาน: เข้าชมแล้ว ${visits} ครั้ง`;
     }
 
-    // เปิดสิทธิ์ระบบเสียงและทดสอบการสั่น
-    function enableAudioAndNotification() {
+    // ขอสิทธิ์ระบบเสียง การสั่น และ Push Notification
+    async function enableAudioAndNotification() {
         try {
             const AudioContext = window.AudioContext || window.webkitAudioContext;
             audioCtx = new AudioContext();
 
-            // เล่นเสียง Beep ทดสอบ
+            // เล่นเสียงสั้นๆ เพื่อเปิด AudioContext Permission
             const osc = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
-            osc.type = 'square';
-            osc.frequency.setValueAtTime(1000, audioCtx.currentTime);
-            gain.gain.setValueAtTime(1.0, audioCtx.currentTime);
             osc.connect(gain);
             gain.connect(audioCtx.destination);
             osc.start();
-            osc.stop(audioCtx.currentTime + 0.25);
-
-            // ทดสอบสั่น 200ms
-            if ("vibrate" in navigator) {
-                navigator.vibrate(200);
-            }
-
-            // เปลี่ยนปุ่มเป็นสีเขียว
-            const btn = document.getElementById('btnSound');
-            btn.classList.add('active');
-            btn.innerHTML = '✅ ระบบเสียงและการสั่นพร้อมใช้งานแล้ว!';
+            osc.stop(audioCtx.currentTime + 0.1);
 
             if ("Notification" in window) {
-                Notification.requestPermission();
+                const permission = await Notification.requestPermission();
+                if (permission !== "granted") {
+                    alert("⚠️ กรุณากด 'อนุญาต (Allow)' การแจ้งเตือนเพื่อใช้งานระบบเตือนตอนปิดจอ");
+                    return;
+                }
             }
+
+            const btn = document.getElementById('btnSound');
+            btn.classList.add('active');
+            btn.innerHTML = '✅ เปิดสิทธิ์เสียงและการแจ้งเตือนเรียบร้อย!';
         } catch(e) {
-            alert('⚠️ กรุณาเปิดผ่าน Chrome เพื่อให้ระบบเสียงและสั่นทำงานได้สมบูรณ์');
+            alert('⚠️ กรุณาใช้งานบน Chrome หรือ Safari เพื่อระบบเตือนที่สมบูรณ์');
         }
     }
 
-    // เริ่มเสียงปลุกพร้อมการสั่นรัวๆ
     function startContinuousAlarm(medInfo) {
         if (alarmInterval) return;
 
-        document.getElementById('alarmActiveText').innerText = `💊 ยา: ${medInfo.name} | ขนาดยา: ${medInfo.dose} เม็ด/ชิ้น | ${medInfo.meal}`;
+        document.getElementById('alarmActiveText').innerText = `💊 ยา: ${medInfo.name} | ขนาดยา: ${medInfo.dose} | ${medInfo.meal}`;
         document.getElementById('alarmActiveBox').style.display = 'block';
 
         if (!audioCtx) {
@@ -379,23 +370,16 @@
         }
 
         let toggleFreq = false;
-
-        // สั่งเล่นเสียงไซเรนวนซ้ำ
         alarmInterval = setInterval(() => {
-            if (audioCtx.state === 'suspended') {
-                audioCtx.resume();
-            }
+            if (audioCtx.state === 'suspended') audioCtx.resume();
 
             const osc = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
-
             osc.type = 'square';
-            const freq = toggleFreq ? 1450 : 800;
+            osc.frequency.setValueAtTime(toggleFreq ? 1450 : 800, audioCtx.currentTime);
             toggleFreq = !toggleFreq;
 
-            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
             gain.gain.setValueAtTime(1.0, audioCtx.currentTime);
-
             osc.connect(gain);
             gain.connect(audioCtx.destination);
 
@@ -403,46 +387,52 @@
             osc.stop(audioCtx.currentTime + 0.2);
         }, 220);
 
-        // สั่งสั่นต่อเนื่องเป็นรูปแบบ (Vibration Pattern) สำหรับ Android
         if ("vibrate" in navigator) {
             vibrateInterval = setInterval(() => {
-                navigator.vibrate([500, 250, 500, 250]); // สั่น 500ms หยุด 250ms
+                navigator.vibrate([500, 250, 500, 250]);
             }, 1500);
         }
     }
 
     function stopContinuousAlarm() {
-        if (alarmInterval) {
-            clearInterval(alarmInterval);
-            alarmInterval = null;
-        }
-        if (vibrateInterval) {
-            clearInterval(vibrateInterval);
-            vibrateInterval = null;
-        }
-        if ("vibrate" in navigator) {
-            navigator.vibrate(0); // หยุดสั่นทันที
-        }
+        if (alarmInterval) clearInterval(alarmInterval);
+        if (vibrateInterval) clearInterval(vibrateInterval);
+        alarmInterval = null;
+        vibrateInterval = null;
+        if ("vibrate" in navigator) navigator.vibrate(0);
         document.getElementById('alarmActiveBox').style.display = 'none';
     }
 
     function saveMedication(e) {
         e.preventDefault();
-        const newMed = {
-            id: Date.now(),
-            name: document.getElementById('medName').value,
-            category: document.getElementById('medCategory').value,
-            dose: document.getElementById('medDose').value,
-            meal: document.getElementById('medMeal').value,
-            time: document.getElementById('medTime').value,
-            date: document.getElementById('medDate').value
-        };
+        const medName = document.getElementById('medName').value;
+        const category = document.getElementById('medCategory').value;
+        const dose = document.getElementById('medDose').value;
+        const meal = document.getElementById('medMeal').value;
+        const time = document.getElementById('medTime').value;
+        const date = document.getElementById('medDate').value;
+
+        const newMed = { id: Date.now(), name: medName, category, dose, meal, time, date };
+
+        // คำนวณเวลาถอยหลัง (Delay) ส่งให้ Service Worker ปลุกตอนปิดจอ
+        const targetDateTime = new Date(`${date}T${time}:00`).getTime();
+        const nowTime = new Date().getTime();
+        const delayMs = targetDateTime - nowTime;
+
+        if (delayMs > 0 && swRegistration && swRegistration.active) {
+            const pet = document.getElementById('petSelect').value;
+            // ส่งข้อมูลการตั้งเวลาไปให้ Service Worker ถือไว้
+            swRegistration.active.postMessage({
+                type: 'SCHEDULE_ALARM',
+                medName, dose, meal, pet, delayMs
+            });
+        }
 
         medications.push(newMed);
         localStorage.setItem('dee_dose_meds', JSON.stringify(medications));
         document.getElementById('medForm').reset();
         renderMedications();
-        alert("✅ บันทึกการตั้งเตือนเรียบร้อยแล้ว");
+        alert("✅ ตั้งบันทึกการแจ้งเตือนเรียบร้อยแล้ว!");
     }
 
     function renderMedications() {
@@ -460,7 +450,7 @@
             item.innerHTML = `
                 <div>
                     <strong>💊 ${med.name}</strong> <small>(${med.category})</small><br>
-                    <small>📌 ขนาดยา: ${med.dose} เม็ด/ชิ้น | 🍽️ ${med.meal}</small><br>
+                    <small>📌 ขนาดยา: ${med.dose} | 🍽️ ${med.meal}</small><br>
                     <small>⏰ เวลาเตือน: ${med.time} น. | 📅 วันที่: ${med.date}</small>
                 </div>
                 <button onclick="deleteMed(${med.id})" style="background:var(--danger); color:white; border:none; padding:8px 14px; border-radius:6px; cursor:pointer; font-weight:bold;">ลบ</button>
@@ -475,7 +465,7 @@
         renderMedications();
     }
 
-    // ตรวจจับเวลาจริงทุก 1 วินาที
+    // ตรวจจับเวลาเมื่อเปิดหน้าจอไว้
     setInterval(() => {
         const now = new Date();
         const currentTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
@@ -484,28 +474,12 @@
         medications.forEach(med => {
             if (med.time === currentTime && med.date === currentDate && now.getSeconds() === 0) {
                 startContinuousAlarm(med);
-
-                if ("Notification" in window && Notification.permission === "granted") {
-                    const pet = document.getElementById('petSelect').value;
-                    const notif = new Notification(`${pet} Dee - Dose: ถึงเวลาทานยาแล้ว!`, {
-                        body: `ยา: ${med.name} (${med.dose} เม็ด) - ${med.meal} (กดตรงนี้เพื่อเปิดเว็บกดปิดเสียงและสั่น)`,
-                        icon: 'https://cdn-icons-png.flaticon.com/512/883/883407.png',
-                        vibrate: [200, 100, 200],
-                        requireInteraction: true
-                    });
-
-                    notif.onclick = function() {
-                        window.focus();
-                        startContinuousAlarm(med);
-                    };
-                }
             }
         });
     }, 1000);
 
     function updatePetDisplay() {
-        const pet = document.getElementById('petSelect').value;
-        document.getElementById('petDisplay').innerText = pet;
+        document.getElementById('petDisplay').innerText = document.getElementById('petSelect').value;
     }
 
     function changeLanguage() {
@@ -514,10 +488,10 @@
             document.getElementById('txt-subtitle').innerText = "Smart Medication Reminder System";
             document.getElementById('txt-profile').innerText = "👤 Profile & Pet Companion";
             document.getElementById('btn-save').innerText = "Save Reminder";
-        } else if(lang === 'th') {
+        } else {
             document.getElementById('txt-subtitle').innerText = "ระบบแจ้งเตือนการรับประทานยาอัจฉริยะ";
             document.getElementById('txt-profile').innerText = "👤 โปรไฟล์ผู้ใช้งาน & สัตว์เลี้ยงคู่หู";
-            document.getElementById('btn-save').innerText = "บันทึกข้อมูลการตั้งเตือน";
+            document.getElementById('btn-save').innerText = "ตั้งบันทึกการแจ้งเตือน";
         }
     }
 
