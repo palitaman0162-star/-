@@ -182,21 +182,21 @@
     <p style="margin-top: 0; color: #64748b;" id="txt-subtitle">ระบบแจ้งเตือนการรับประทานยาอัจฉริยะ</p>
 
     <div id="browserNotice" class="browser-notice">
-        💡 <b>คำแนะนำ:</b> หากเปิดใน LINE / Facebook แนะนำให้เปิดใน <b>Chrome / Safari</b> เพื่อการแจ้งเตือนตอนปิดจอที่สมบูรณ์
+        💡 <span id="txt-browser-notice">คำแนะนำ: หากเปิดใน LINE / Facebook แนะนำให้เปิดใน Chrome / Safari เพื่อการแจ้งเตือนตอนปิดจอที่สมบูรณ์</span>
     </div>
 
     <div class="alert-banner" id="txt-alert">
-        📲 แนะนำเปิดเปิดบน Chrome และกด "อนุญาตการแจ้งเตือน" เพื่อให้ระบบแจ้งเตือนได้แม้อยู่ในหน้าจอล็อค!
+        📲 แนะนำเปิดบน Chrome และกด "อนุญาตการแจ้งเตือน" เพื่อให้ระบบแจ้งเตือนได้แม้อยู่ในหน้าจอล็อค!
     </div>
 
     <button class="btn-sound-enable" id="btnSound" onclick="enableAudioAndNotification()">
-        🔔 กดเปิดสิทธิ์เสียงและการแจ้งเตือน (จำเป็นต้องกดก่อนใช้งาน)
+        🔔 <span id="txt-btn-sound">กดเปิดสิทธิ์เสียงและการแจ้งเตือน (จำเป็นต้องกดก่อนใช้งาน)</span>
     </button>
 
     <div id="alarmActiveBox" class="alarm-active-box">
-        <h1 style="color: var(--danger); margin:0; font-size: 1.8rem;">🚨 ถึงเวลารับประทานยาแล้ว! 🚨</h1>
+        <h1 style="color: var(--danger); margin:0; font-size: 1.8rem;" id="txt-alarm-title">🚨 ถึงเวลารับประทานยาแล้ว! 🚨</h1>
         <p id="alarmActiveText" style="font-size: 1.2rem; margin: 15px 0; font-weight: bold; color: #1e293b;"></p>
-        <button class="btn-stop-alarm" onclick="stopContinuousAlarm()">🔕 กดปิดเสียงปลุก</button>
+        <button class="btn-stop-alarm" onclick="stopContinuousAlarm()" id="txt-btn-stop">🔕 กดปิดเสียงปลุก</button>
     </div>
 
     <div class="card">
@@ -205,30 +205,30 @@
             <div class="form-group">
                 <label id="txt-gender">เพศ</label>
                 <select id="userGender">
-                    <option value="male">ชาย</option>
-                    <option value="female">หญิง</option>
-                    <option value="other">อื่นๆ</option>
+                    <option value="male" id="opt-male">ชาย</option>
+                    <option value="female" id="opt-female">หญิง</option>
+                    <option value="other" id="opt-other">อื่นๆ</option>
                 </select>
             </div>
             <div class="form-group">
                 <label id="txt-age">ช่วงวัย</label>
                 <select id="userAge">
-                    <option value="child">เด็ก</option>
-                    <option value="teen">วัยรุ่น</option>
-                    <option value="adult">ผู้ใหญ่</option>
-                    <option value="elderly">ผู้สูงอายุ</option>
+                    <option value="child" id="opt-child">เด็ก</option>
+                    <option value="teen" id="opt-teen">วัยรุ่น</option>
+                    <option value="adult" id="opt-adult">ผู้ใหญ่</option>
+                    <option value="elderly" id="opt-elderly">ผู้สูงอายุ</option>
                 </select>
             </div>
         </div>
         <div class="form-group">
             <label id="txt-pet">เลือกสัตว์เลี้ยงคู่หูเตือนยา</label>
             <select id="petSelect" onchange="updatePetDisplay()">
-                <option value="🐶">🐶 น้องหมา (Dog)</option>
-                <option value="🐱">🐱 น้องแมว (Cat)</option>
-                <option value="🐭">🐭 น้องหนู (Mouse)</option>
-                <option value="🐔">🐔 น้องไก่ (Chicken)</option>
-                <option value="🐷">🐷 น้องหมู (Pig)</option>
-                <option value="🐦">🐦 น้องนก (Bird)</option>
+                <option value="🐶" id="opt-pet-dog">🐶 น้องหมา (Dog)</option>
+                <option value="🐱" id="opt-pet-cat">🐱 น้องแมว (Cat)</option>
+                <option value="🐭" id="opt-pet-mouse">🐭 น้องหนู (Mouse)</option>
+                <option value="🐔" id="opt-pet-chicken">🐔 น้องไก่ (Chicken)</option>
+                <option value="🐷" id="opt-pet-pig">🐷 น้องหมู (Pig)</option>
+                <option value="🐦" id="opt-pet-bird">🐦 น้องนก (Bird)</option>
             </select>
         </div>
         <div class="companion-box" id="petDisplay">🐶</div>
@@ -247,13 +247,13 @@
                 <div class="form-group">
                     <label id="txt-medcategory">หมวดหมู่ยา</label>
                     <select id="medCategory">
-                        <option value="แคปซูล">แคปซูล</option>
-                        <option value="แบบเม็ด">แบบเม็ด</option>
-                        <option value="ผงละลายน้ำ">ผงละลายน้ำ</option>
-                        <option value="ยาทา">ยาทา</option>
-                        <option value="ยาหยอด">ยาหยอด</option>
-                        <option value="ยาพ่น">ยาพ่น</option>
-                        <option value="ยาฉีด">ยาฉีด</option>
+                        <option value="แคปซูล" id="opt-cat-capsule">แคปซูล</option>
+                        <option value="แบบเม็ด" id="opt-cat-tablet">แบบเม็ด</option>
+                        <option value="ผงละลายน้ำ" id="opt-cat-powder">ผงละลายน้ำ</option>
+                        <option value="ยาทา" id="opt-cat-ointment">ยาทา</option>
+                        <option value="ยาหยอด" id="opt-cat-drops">ยาหยอด</option>
+                        <option value="ยาพ่น" id="opt-cat-spray">ยาพ่น</option>
+                        <option value="ยาฉีด" id="opt-cat-injection">ยาฉีด</option>
                     </select>
                 </div>
                 <div class="form-group">
@@ -266,10 +266,10 @@
                 <div class="form-group">
                     <label id="txt-meal">ช่วงเวลาทานยา</label>
                     <select id="medMeal">
-                        <option value="ก่อนอาหาร">ก่อนอาหาร</option>
-                        <option value="หลังอาหาร">หลังอาหาร</option>
-                        <option value="พร้อมอาหาร">พร้อมอาหาร</option>
-                        <option value="ก่อนนอน">ก่อนนอน</option>
+                        <option value="ก่อนอาหาร" id="opt-meal-before">ก่อนอาหาร</option>
+                        <option value="หลังอาหาร" id="opt-meal-after">หลังอาหาร</option>
+                        <option value="พร้อมอาหาร" id="opt-meal-with">พร้อมอาหาร</option>
+                        <option value="ก่อนนอน" id="opt-meal-bed">ก่อนนอน</option>
                     </select>
                 </div>
                 <div class="form-group">
@@ -301,16 +301,97 @@
     let alarmInterval = null;
     let vibrateInterval = null;
     let swRegistration = null;
+    let currentLang = 'th';
     let medications = JSON.parse(localStorage.getItem('dee_dose_meds')) || [];
 
-    // 1. ลงทะเบียน Service Worker
+    // คลังภาษาสำหรับแปลงแปลทั้งหมด
+    const translations = {
+        th: {
+            subtitle: "ระบบแจ้งเตือนการรับประทานยาอัจฉริยะ",
+            browserNotice: "คำแนะนำ: หากเปิดใน LINE / Facebook แนะนำให้เปิดใน Chrome / Safari เพื่อการแจ้งเตือนตอนปิดจอที่สมบูรณ์",
+            alertBanner: "📲 แนะนำเปิดบน Chrome และกด \"อนุญาตการแจ้งเตือน\" เพื่อให้ระบบแจ้งเตือนได้แม้อยู่ในหน้าจอล็อค!",
+            btnSound: "กดเปิดสิทธิ์เสียงและการแจ้งเตือน (จำเป็นต้องกดก่อนใช้งาน)",
+            btnSoundActive: "✅ เปิดสิทธิ์เสียงและการแจ้งเตือนเรียบร้อย!",
+            alarmTitle: "🚨 ถึงเวลารับประทานยาแล้ว! 🚨",
+            btnStop: "🔕 กดปิดเสียงปลุก",
+            profile: "👤 โปรไฟล์ผู้ใช้งาน & สัตว์เลี้ยงคู่หู",
+            gender: "เพศ",
+            male: "ชาย", female: "หญิง", other: "อื่นๆ",
+            age: "ช่วงวัย",
+            child: "เด็ก", teen: "วัยรุ่น", adult: "ผู้ใหญ่", elderly: "ผู้สูงอายุ",
+            pet: "เลือกสัตว์เลี้ยงคู่หูเตือนยา",
+            petDog: "🐶 น้องหมา (Dog)", petCat: "🐱 น้องแมว (Cat)", petMouse: "🐭 น้องหนู (Mouse)",
+            petChicken: "🐔 น้องไก่ (Chicken)", petPig: "🐷 น้องหมู (Pig)", petBird: "🐦 น้องนก (Bird)",
+            petMessage: "\"โฮ่ง! Dee - Dose พร้อมเตือนให้ทานยาตรงเวลาครับ!\"",
+            addMed: "➕ เพิ่ม/ตั้งเวลา แจ้งเตือนการรับประทานยา",
+            medName: "ชื่อยา",
+            medNamePlaceholder: "เช่น พาราเซตามอล",
+            medCategory: "หมวดหมู่ยา",
+            catCapsule: "แคปซูล", catTablet: "แบบเม็ด", catPowder: "ผงละลายน้ำ",
+            catOintment: "ยาทา", catDrops: "ยาหยอด", catSpray: "ยาพ่น", catInjection: "ยาฉีด",
+            dosage: "ขนาดยา (จำนวน)",
+            dosePlaceholder: "เช่น 1",
+            meal: "ช่วงเวลาทานยา",
+            mealBefore: "ก่อนอาหาร", mealAfter: "หลังอาหาร", mealWith: "พร้อมอาหาร", mealBed: "ก่อนนอน",
+            time: "เวลาที่แจ้งเตือน",
+            date: "วันที่ต้องรับประทาน",
+            btnSave: "ตั้งบันทึกการแจ้งเตือน",
+            listTitle: "📋 รายการยาที่ตั้งบันทึกไว้",
+            emptyList: "ยังไม่มีรายการยาที่บันทึกไว้",
+            deleteBtn: "ลบ",
+            stats: "👁️ สถิติผู้ใช้งาน: เข้าชมแล้ว {visits} ครั้ง",
+            saveSuccess: "✅ ตั้งบันทึกการแจ้งเตือนเรียบร้อยแล้ว!",
+            medInfoText: "💊 ยา: {name} | ขนาดยา: {dose} | {meal}",
+            doseUnit: "เม็ด/ชิ้น",
+            timeUnit: "น.",
+            dateLabel: "วันที่"
+        },
+        en: {
+            subtitle: "Smart Medication Reminder System",
+            browserNotice: "Tip: If opened in LINE / Facebook, please open in Chrome / Safari for background alarm support.",
+            alertBanner: "📲 Recommend opening on Chrome and clicking \"Allow Notifications\" to alert even on lock screen!",
+            btnSound: "Enable Sound & Notification Permissions (Required)",
+            btnSoundActive: "✅ Sound & Notification Permissions Enabled!",
+            alarmTitle: "🚨 Time to take your medication! 🚨",
+            btnStop: "🔕 Stop Alarm",
+            profile: "👤 User Profile & Pet Companion",
+            gender: "Gender",
+            male: "Male", female: "Female", other: "Other",
+            age: "Age Group",
+            child: "Child", teen: "Teenager", adult: "Adult", elderly: "Elderly",
+            pet: "Choose Pet Companion",
+            petDog: "🐶 Dog", petCat: "🐱 Cat", petMouse: "🐭 Mouse",
+            petChicken: "🐔 Chicken", petPig: "🐷 Pig", petBird: "🐦 Bird",
+            petMessage: "\"Woof! Dee - Dose is ready to remind you on time!\"",
+            addMed: "➕ Add / Schedule Medication Reminder",
+            medName: "Medication Name",
+            medNamePlaceholder: "e.g. Paracetamol",
+            medCategory: "Category",
+            catCapsule: "Capsule", catTablet: "Tablet", catPowder: "Powder",
+            catOintment: "Ointment", catDrops: "Drops", catSpray: "Spray", catInjection: "Injection",
+            dosage: "Dosage (Amount)",
+            dosePlaceholder: "e.g. 1",
+            meal: "Schedule",
+            mealBefore: "Before Meals", mealAfter: "After Meals", mealWith: "With Meals", mealBed: "Before Bed",
+            time: "Reminder Time",
+            date: "Date",
+            btnSave: "Save Reminder",
+            listTitle: "📋 Saved Reminders",
+            emptyList: "No medication reminders saved yet.",
+            deleteBtn: "Delete",
+            stats: "👁️ Total Visits: {visits} times",
+            saveSuccess: "✅ Reminder saved successfully!",
+            medInfoText: "💊 Med: {name} | Dose: {dose} | {meal}",
+            doseUnit: "unit(s)",
+            timeUnit: "",
+            dateLabel: "Date"
+        }
+    };
+
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
             navigator.serviceWorker.register('service-worker.js')
-                .then(reg => {
-                    swRegistration = reg;
-                    console.log('Service Worker Registered Successfully');
-                })
+                .then(reg => { swRegistration = reg; })
                 .catch(err => console.log('SW Reg Error:', err));
         });
     }
@@ -325,16 +406,19 @@
     function logVisitor() {
         let visits = parseInt(localStorage.getItem('dee_dose_visits') || 0) + 1;
         localStorage.setItem('dee_dose_visits', visits);
-        document.getElementById('visitorStats').innerText = `👁️ สถิติผู้ใช้งาน: เข้าชมแล้ว ${visits} ครั้ง`;
+        updateVisitorStats(visits);
     }
 
-    // ขอสิทธิ์ระบบเสียง การสั่น และ Push Notification
+    function updateVisitorStats(visits) {
+        const lang = translations[currentLang];
+        document.getElementById('visitorStats').innerText = lang.stats.replace('{visits}', visits);
+    }
+
     async function enableAudioAndNotification() {
         try {
             const AudioContext = window.AudioContext || window.webkitAudioContext;
             audioCtx = new AudioContext();
 
-            // เล่นเสียงสั้นๆ เพื่อเปิด AudioContext Permission
             const osc = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
             osc.connect(gain);
@@ -345,23 +429,28 @@
             if ("Notification" in window) {
                 const permission = await Notification.requestPermission();
                 if (permission !== "granted") {
-                    alert("⚠️ กรุณากด 'อนุญาต (Allow)' การแจ้งเตือนเพื่อใช้งานระบบเตือนตอนปิดจอ");
+                    alert(currentLang === 'en' ? "⚠️ Please allow notifications to enable alarm on lock screen." : "⚠️ กรุณากด 'อนุญาต' การแจ้งเตือนเพื่อใช้งานระบบเตือนตอนปิดจอ");
                     return;
                 }
             }
 
             const btn = document.getElementById('btnSound');
             btn.classList.add('active');
-            btn.innerHTML = '✅ เปิดสิทธิ์เสียงและการแจ้งเตือนเรียบร้อย!';
+            document.getElementById('txt-btn-sound').innerText = translations[currentLang].btnSoundActive;
         } catch(e) {
-            alert('⚠️ กรุณาใช้งานบน Chrome หรือ Safari เพื่อระบบเตือนที่สมบูรณ์');
+            alert(currentLang === 'en' ? "⚠️ Please use Chrome or Safari for full experience." : "⚠️ กรุณาใช้งานบน Chrome หรือ Safari เพื่อระบบเตือนที่สมบูรณ์");
         }
     }
 
     function startContinuousAlarm(medInfo) {
         if (alarmInterval) return;
 
-        document.getElementById('alarmActiveText').innerText = `💊 ยา: ${medInfo.name} | ขนาดยา: ${medInfo.dose} | ${medInfo.meal}`;
+        const lang = translations[currentLang];
+        document.getElementById('alarmActiveText').innerText = lang.medInfoText
+            .replace('{name}', medInfo.name)
+            .replace('{dose}', medInfo.dose)
+            .replace('{meal}', medInfo.meal);
+
         document.getElementById('alarmActiveBox').style.display = 'block';
 
         if (!audioCtx) {
@@ -414,14 +503,12 @@
 
         const newMed = { id: Date.now(), name: medName, category, dose, meal, time, date };
 
-        // คำนวณเวลาถอยหลัง (Delay) ส่งให้ Service Worker ปลุกตอนปิดจอ
         const targetDateTime = new Date(`${date}T${time}:00`).getTime();
         const nowTime = new Date().getTime();
         const delayMs = targetDateTime - nowTime;
 
         if (delayMs > 0 && swRegistration && swRegistration.active) {
             const pet = document.getElementById('petSelect').value;
-            // ส่งข้อมูลการตั้งเวลาไปให้ Service Worker ถือไว้
             swRegistration.active.postMessage({
                 type: 'SCHEDULE_ALARM',
                 medName, dose, meal, pet, delayMs
@@ -432,15 +519,16 @@
         localStorage.setItem('dee_dose_meds', JSON.stringify(medications));
         document.getElementById('medForm').reset();
         renderMedications();
-        alert("✅ ตั้งบันทึกการแจ้งเตือนเรียบร้อยแล้ว!");
+        alert(translations[currentLang].saveSuccess);
     }
 
     function renderMedications() {
         const listEl = document.getElementById('medList');
+        const lang = translations[currentLang];
         listEl.innerHTML = '';
 
         if (medications.length === 0) {
-            listEl.innerHTML = '<p style="text-align:center; color:#94a3b8;">ยังไม่มีรายการยาที่บันทึกไว้</p>';
+            listEl.innerHTML = `<p style="text-align:center; color:#94a3b8;">${lang.emptyList}</p>`;
             return;
         }
 
@@ -450,10 +538,10 @@
             item.innerHTML = `
                 <div>
                     <strong>💊 ${med.name}</strong> <small>(${med.category})</small><br>
-                    <small>📌 ขนาดยา: ${med.dose} | 🍽️ ${med.meal}</small><br>
-                    <small>⏰ เวลาเตือน: ${med.time} น. | 📅 วันที่: ${med.date}</small>
+                    <small>📌 ${lang.dosage}: ${med.dose} | 🍽️ ${med.meal}</small><br>
+                    <small>⏰ ${lang.time}: ${med.time} ${lang.timeUnit} | 📅 ${lang.dateLabel}: ${med.date}</small>
                 </div>
-                <button onclick="deleteMed(${med.id})" style="background:var(--danger); color:white; border:none; padding:8px 14px; border-radius:6px; cursor:pointer; font-weight:bold;">ลบ</button>
+                <button onclick="deleteMed(${med.id})" style="background:var(--danger); color:white; border:none; padding:8px 14px; border-radius:6px; cursor:pointer; font-weight:bold;">${lang.deleteBtn}</button>
             `;
             listEl.appendChild(item);
         });
@@ -465,7 +553,6 @@
         renderMedications();
     }
 
-    // ตรวจจับเวลาเมื่อเปิดหน้าจอไว้
     setInterval(() => {
         const now = new Date();
         const currentTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
@@ -483,16 +570,74 @@
     }
 
     function changeLanguage() {
-        const lang = document.getElementById('langSelect').value;
-        if(lang === 'en') {
-            document.getElementById('txt-subtitle').innerText = "Smart Medication Reminder System";
-            document.getElementById('txt-profile').innerText = "👤 Profile & Pet Companion";
-            document.getElementById('btn-save').innerText = "Save Reminder";
+        currentLang = document.getElementById('langSelect').value;
+        const lang = translations[currentLang];
+
+        // อัปเดตข้อความบนหน้าเว็บทั้งหมด
+        document.getElementById('txt-subtitle').innerText = lang.subtitle;
+        document.getElementById('txt-browser-notice').innerText = lang.browserNotice;
+        document.getElementById('txt-alert').innerText = lang.alertBanner;
+
+        const btnSound = document.getElementById('btnSound');
+        if (!btnSound.classList.contains('active')) {
+            document.getElementById('txt-btn-sound').innerText = lang.btnSound;
         } else {
-            document.getElementById('txt-subtitle').innerText = "ระบบแจ้งเตือนการรับประทานยาอัจฉริยะ";
-            document.getElementById('txt-profile').innerText = "👤 โปรไฟล์ผู้ใช้งาน & สัตว์เลี้ยงคู่หู";
-            document.getElementById('btn-save').innerText = "ตั้งบันทึกการแจ้งเตือน";
+            document.getElementById('txt-btn-sound').innerText = lang.btnSoundActive;
         }
+
+        document.getElementById('txt-alarm-title').innerText = lang.alarmTitle;
+        document.getElementById('txt-btn-stop').innerText = lang.btnStop;
+        document.getElementById('txt-profile').innerText = lang.profile;
+        document.getElementById('txt-gender').innerText = lang.gender;
+        document.getElementById('opt-male').innerText = lang.male;
+        document.getElementById('opt-female').innerText = lang.female;
+        document.getElementById('opt-other').innerText = lang.other;
+
+        document.getElementById('txt-age').innerText = lang.age;
+        document.getElementById('opt-child').innerText = lang.child;
+        document.getElementById('opt-teen').innerText = lang.teen;
+        document.getElementById('opt-adult').innerText = lang.adult;
+        document.getElementById('opt-elderly').innerText = lang.elderly;
+
+        document.getElementById('txt-pet').innerText = lang.pet;
+        document.getElementById('opt-pet-dog').innerText = lang.petDog;
+        document.getElementById('opt-pet-cat').innerText = lang.petCat;
+        document.getElementById('opt-pet-mouse').innerText = lang.petMouse;
+        document.getElementById('opt-pet-chicken').innerText = lang.petChicken;
+        document.getElementById('opt-pet-pig').innerText = lang.petPig;
+        document.getElementById('opt-pet-bird').innerText = lang.petBird;
+        document.getElementById('petMessage').innerText = lang.petMessage;
+
+        document.getElementById('txt-addmed').innerText = lang.addMed;
+        document.getElementById('txt-medname').innerText = lang.medName;
+        document.getElementById('medName').placeholder = lang.medNamePlaceholder;
+
+        document.getElementById('txt-medcategory').innerText = lang.medCategory;
+        document.getElementById('opt-cat-capsule').innerText = lang.catCapsule;
+        document.getElementById('opt-cat-tablet').innerText = lang.catTablet;
+        document.getElementById('opt-cat-powder').innerText = lang.catPowder;
+        document.getElementById('opt-cat-ointment').innerText = lang.catOintment;
+        document.getElementById('opt-cat-drops').innerText = lang.catDrops;
+        document.getElementById('opt-cat-spray').innerText = lang.catSpray;
+        document.getElementById('opt-cat-injection').innerText = lang.catInjection;
+
+        document.getElementById('txt-dosage').innerText = lang.dosage;
+        document.getElementById('medDose').placeholder = lang.dosePlaceholder;
+
+        document.getElementById('txt-meal').innerText = lang.meal;
+        document.getElementById('opt-meal-before').innerText = lang.mealBefore;
+        document.getElementById('opt-meal-after').innerText = lang.mealAfter;
+        document.getElementById('opt-meal-with').innerText = lang.mealWith;
+        document.getElementById('opt-meal-bed').innerText = lang.mealBed;
+
+        document.getElementById('txt-time').innerText = lang.time;
+        document.getElementById('txt-date').innerText = lang.date;
+        document.getElementById('btn-save').innerText = lang.btnSave;
+        document.getElementById('txt-list').innerText = lang.listTitle;
+
+        // อัปเดตส่วนที่ต้องแสดงผลย้อนหลัง
+        logVisitor();
+        renderMedications();
     }
 
     checkInAppBrowser();
